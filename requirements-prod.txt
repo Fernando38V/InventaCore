@@ -1,0 +1,4 @@
+# Dependencias adicionales para el servidor (no hacen falta en desarrollo).
+# Instalar con: pip install -r requirements.txt -r requirements-prod.txt
+waitress==3.0.2
+whitenoise==6.12.0

@@ -21,14 +21,49 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'clave-solo-para-desarrollo-local')
+# --- Entorno -----------------------------------------------------------------
+# Sin variables de entorno, el proyecto se comporta como en desarrollo.
+# En el servidor se define INVENTACORE_ENTORNO=produccion y las demás variables
+# (ver el checklist de despliegue). Ningún secreto ni IP se escribe aquí.
+# Para probar desde el celular en desarrollo basta definir DJANGO_ALLOWED_HOSTS
+# con la IP de la computadora en la terminal, sin editar este archivo.
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-# aqui va la ip de la computadora 
-ALLOWED_HOSTS = [] #'127.0.0.1', 'localhost', '192.168.0.7' 
+class ConfiguracionIncompleta(RuntimeError):
+    """Falta o sobra una variable de entorno obligatoria en producción."""
+
+
+def _lista_entorno(nombre):
+    """Lee una variable con valores separados por comas."""
+    return [v.strip() for v in os.environ.get(nombre, '').split(',') if v.strip()]
+
+
+def _exigir(nombre):
+    valor = os.environ.get(nombre, '').strip()
+    if not valor:
+        raise ConfiguracionIncompleta(f'En producción falta la variable de entorno {nombre}.')
+    return valor
+
+
+PRODUCCION = os.environ.get('INVENTACORE_ENTORNO', '').strip().lower() == 'produccion'
+
+if PRODUCCION:
+    SECRET_KEY = _exigir('DJANGO_SECRET_KEY')
+    if os.environ.get('DJANGO_DEBUG', 'False').strip().lower() not in ('false', '0', 'no', ''):
+        raise ConfiguracionIncompleta('En producción DJANGO_DEBUG debe ser False.')
+    DEBUG = False
+    # IP fija o nombre del servidor, por ejemplo: <IP-del-servidor>,inventacore.local
+    ALLOWED_HOSTS = _lista_entorno('DJANGO_ALLOWED_HOSTS')
+    if not ALLOWED_HOSTS:
+        raise ConfiguracionIncompleta('En producción falta la variable de entorno DJANGO_ALLOWED_HOSTS.')
+else:
+    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'clave-solo-para-desarrollo-local')
+    DEBUG = os.environ.get('DJANGO_DEBUG', 'True').strip().lower() in ('true', '1', 'si', 'sí')
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]'] + _lista_entorno('DJANGO_ALLOWED_HOSTS')
+
+# Orígenes con esquema y puerto, por ejemplo: http://<IP-del-servidor>:8001
+# Hace falta sobre todo cuando se entra por HTTPS a través de Caddy.
+CSRF_TRUSTED_ORIGINS = _lista_entorno('DJANGO_CSRF_TRUSTED_ORIGINS')
 
 
 # Application definition
@@ -125,7 +160,24 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+# Carpeta donde `collectstatic` reúne los archivos para producción (no se sube a git).
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+if PRODUCCION:
+    # WhiteNoise sirve los estáticos desde waitress, sin depender de Caddy.
+    # Va justo después de SecurityMiddleware, antes de que se exija la sesión.
+    MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-API_URL = 'http://127.0.0.1:8000/api/'
+API_URL = os.environ.get('INVENTACORE_API_URL', 'http://127.0.0.1:8000/api/')
+
+
+# --- Registro de errores en producción ------------------------------------------
+if PRODUCCION:
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'handlers': {'consola': {'class': 'logging.StreamHandler'}},
+        'loggers': {'django': {'handlers': ['consola'], 'level': 'WARNING', 'propagate': False}},
+    }

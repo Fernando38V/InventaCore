@@ -57,3 +57,7 @@ api/pruebas_locales/
 #env
 .env
 *.env
+
+# Estáticos reunidos con collectstatic (se generan en el servidor)
+client/staticfiles/
+api/staticfiles/
