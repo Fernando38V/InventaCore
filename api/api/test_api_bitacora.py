@@ -58,7 +58,8 @@ class FormaTests(BitacoraBase):
         fila = self.c.get('/api/bitacora/').data['results'][0]
         self.assertEqual(set(fila), {
             'num', 'fecha_hora', 'usuario', 'modulo', 'accion', 'accion_nombre',
-            'tabla_afectada', 'registro_id', 'motivo', 'valor_anterior', 'valor_nuevo'})
+            'tabla_afectada', 'registro_id', 'registro_texto', 'motivo', 'valor_anterior', 'valor_nuevo',
+        'valor_anterior_legible', 'valor_nuevo_legible'})
         self.assertEqual(fila['usuario']['username'], 'admin')
         self.assertEqual(fila['usuario']['num'], self.admin.pk)
         self.assertTrue(fila['usuario']['nombre'])

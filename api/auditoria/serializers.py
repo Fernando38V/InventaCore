@@ -3,6 +3,7 @@ import json
 
 from rest_framework import serializers
 
+from auditoria.legible import Traductor
 from auditoria.models import Bitacora
 
 
@@ -17,17 +18,47 @@ def _como_json(texto):
         return texto
 
 
+class BitacoraLista(serializers.ListSerializer):
+    """Traduce los valores de toda la página de una vez (una consulta por tabla)."""
+
+    def to_representation(self, data):
+        filas = list(data.all() if hasattr(data, 'all') else data)
+        self._context['traductor'] = Traductor(filas)
+        return super().to_representation(filas)
+
+
 class BitacoraSerializer(serializers.ModelSerializer):
     usuario = serializers.SerializerMethodField()
     accion_nombre = serializers.CharField(source='get_accion_display', read_only=True)
     valor_anterior = serializers.SerializerMethodField()
     valor_nuevo = serializers.SerializerMethodField()
+    registro_texto = serializers.SerializerMethodField()
+    valor_anterior_legible = serializers.SerializerMethodField()
+    valor_nuevo_legible = serializers.SerializerMethodField()
 
     class Meta:
         model = Bitacora
+        list_serializer_class = BitacoraLista
         fields = ['num', 'fecha_hora', 'usuario', 'modulo', 'accion', 'accion_nombre',
-                  'tabla_afectada', 'registro_id', 'motivo', 'valor_anterior', 'valor_nuevo']
+                  'tabla_afectada', 'registro_id', 'registro_texto', 'motivo',
+                  'valor_anterior', 'valor_nuevo',
+                  'valor_anterior_legible', 'valor_nuevo_legible']
         read_only_fields = fields
+
+    def _traductor(self, b):
+        # En una lista lo arma BitacoraLista; en el detalle de un solo registro, aquí.
+        if 'traductor' not in self.context:
+            self.context['traductor'] = Traductor([b])
+        return self.context['traductor']
+
+    def get_registro_texto(self, b):
+        return self._traductor(b).registro(b)
+
+    def get_valor_anterior_legible(self, b):
+        return self._traductor(b).valores(b, b.valor_anterior)
+
+    def get_valor_nuevo_legible(self, b):
+        return self._traductor(b).valores(b, b.valor_nuevo)
 
     @staticmethod
     def optimizar(consulta):

@@ -103,7 +103,8 @@
         <td data-label="Módulo">{{ fila.modulo }}</td>
         <td data-label="Acción"><span class="badge-estado badge-estado--{{ fila.tono }}">{{ fila.accion_nombre }}</span></td>
         <td data-label="Registro">
-          {{ fila.tabla }} <strong class="bitacora-registro">{{ fila.registro }}</strong>
+          {{ fila.tabla }} <strong class="bitacora-registro">{% if fila.registro_texto %}{{ fila.registro_texto }}{% else %}{{ fila.registro }}{% endif %}</strong>
+          {% if fila.registro_ref %}<span class="celda-secundaria celda-bloque">N.º {{ fila.registro_ref }}</span>{% endif %}
           <span class="celda-bloque bitacora-enlaces">
             {% if fila.url %}<a href="{{ fila.url }}">{{ fila.texto_enlace }}</a> · {% endif %}
             <a href="{{ fila.url_historial }}">Historial</a>

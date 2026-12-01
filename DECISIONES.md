@@ -1,6 +1,6 @@
 # DECISIONES — InventaCore
 
-Última actualización: 21/11/2026
+Última actualización: 30/11/2026
 Aquí solo van decisiones que Fernando aprobó. Las propuestas y dudas van en PENDIENTES.md.
 Fuente de las decisiones DEC-017 a DEC-019 y de los cambios del 01/11/2026: reunión con la Contadora (29/10/2026) y confirmaciones de Fernando (29/10 y 01/11/2026).
 
@@ -206,3 +206,15 @@ Decisión:
 - Los resguardos ya emitidos no cambian: el PDF guardado se conserva tal cual (hash, DEC-007); solo los nuevos salen con el formato nuevo.
   Impacto: `api/movimientos/` (`resguardos.py`, `resguardo_pdf.py`, logo en `recursos/`); pruebas. Cambio hecho por Fernando en `api/`; Adad lo revisa y prueba.
 
+## DEC-025 — Bitácora con valores legibles (nombres en vez de códigos)
+
+Estado: CONFIRMADA (30/11/2026; Fernando notó que la bitácora mostraba códigos, por ejemplo usuario "1" o ubicación "UBI-OFI", y confundía al leerla)
+Decisión:
+
+- Lo guardado en la bitácora no cambia (sigue siendo inmutable, RNF-06): ids y códigos tal como están en la base.
+- La API traduce solo al mostrar: `GET /bitacora/` y `GET /bitacora/<num>/` agregan `valor_anterior_legible`, `valor_nuevo_legible` y `registro_texto`. Las llaves foráneas salen con su nombre y el código entre paréntesis (Personal "Nombre (E001)", Usuario "Nombre (usuario)", Artículo "Tipo (marbete o folio)", catálogos "Nombre (código)", movimientos y resguardos por su folio). El campo `foto` se muestra como "Sin foto" o "Con foto (huella …)". Si un registro ya no se encuentra, se deja el valor original. Los campos `valor_anterior` y `valor_nuevo` se conservan sin cambios.
+- Se resuelve con una consulta por tabla y por página, no una por fila.
+- El cliente muestra los valores legibles, etiquetas de campo con acentos (por ejemplo "Tipo de artículo") y las fechas con hora en hora local; si la API no manda los valores legibles, muestra los guardados.
+- Se muestra el nombre **actual** del registro, no el que tenía al momento del cambio.
+- La búsqueda `q` sigue buscando en los valores guardados (códigos e ids), no en los nombres traducidos. Pendiente de decidir si se amplía.
+  Impacto: `api/auditoria/` (`legible.py`, `serializers.py`), contrato v16; `client/auditoria/` (`views.py`, `listado.html`); pruebas. Cambio hecho por Fernando en `api/` (Adad ya no participa); sin migraciones.

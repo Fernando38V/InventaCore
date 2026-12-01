@@ -1,4 +1,4 @@
-# Contrato de la API — Artículos, Movimientos, Resguardos, Dashboard, Reportes y Carga masiva y Bitácora y Foto del artículo (v15)
+# Contrato de la API — Artículos, Movimientos, Resguardos, Dashboard, Reportes y Carga masiva y Bitácora y Foto del artículo (v16)
 
 Backend: `http://127.0.0.1:8000/api/`. Todas las peticiones (menos el login) llevan
 `Authorization: Token <token>`. El rol CONSULTA solo puede hacer GET; ADMIN puede todo.
@@ -466,8 +466,11 @@ Los filtros se pueden combinar. Un filtro inválido responde 400 con `{campo: me
     "tabla_afectada": "articulo",
     "registro_id": "1",
     "motivo": "Marca mal capturada",
+    "registro_texto": "Laptop (02-520-00003)",
     "valor_anterior": {"marca": "Dell"},
-    "valor_nuevo": {"marca": "HP"}
+    "valor_nuevo": {"marca": "HP"},
+    "valor_anterior_legible": {"marca": "Dell"},
+    "valor_nuevo_legible": {"marca": "HP"}
   }]
 }
 ```
@@ -477,6 +480,12 @@ Los filtros se pueden combinar. Un filtro inválido responde 400 con `{campo: me
   válido se devuelve el texto tal cual.
 - `motivo` puede ser `null` (las altas no lo llevan; las correcciones sí).
 - `accion_nombre` es el texto para mostrar: Alta, Modificación o Baja lógica.
+- **v16 — valores legibles (DEC-025).** `valor_anterior_legible` y `valor_nuevo_legible` repiten las mismas claves que
+  `valor_anterior` y `valor_nuevo`, pero con las llaves foráneas traducidas: `{"ubicacion": "UBI-OFI", "resguardante": 1}`
+  llega como `{"ubicacion": "Oficina de Informática (UBI-OFI)", "resguardante": "Admin Prueba (E001)"}`. `foto` llega como
+  `"Sin foto"` o `"Con foto (huella 4bae43837702)"`. Si un registro ya no existe se deja el valor original. Son `null`
+  cuando el valor guardado es `null` o no es un objeto JSON. `registro_texto` nombra el registro afectado (artículo,
+  usuario, movimiento…) o es `null` si no se encuentra. Los campos anteriores no cambian y lo guardado tampoco.
 - `registro_id` es texto (puede ser `12`, `MOV-0001` o `lote-<huella>` en una carga masiva).
 - Nunca se incluyen contraseñas.
 

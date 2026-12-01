@@ -10,6 +10,7 @@ La API decide los permisos (Consulta recibe 403); el middleware ya bloquea
 /auditoria/ para Consulta. Aquí no se crea, edita ni borra nada.
 """
 import json
+import re
 from datetime import date
 from urllib.parse import urlencode
 
@@ -75,6 +76,29 @@ def _filtros(request):
 
 # Presentacion de cada fila
 
+ETIQUETAS = {
+    'tipo_articulo': 'Tipo de artículo', 'categoria': 'Categoría', 'ubicacion': 'Ubicación',
+    'ubicacion_origen': 'Ubicación de origen', 'ubicacion_destino': 'Ubicación de destino',
+    'resguardante': 'Resguardante', 'resguardante_anterior': 'Resguardante anterior',
+    'resguardante_nuevo': 'Resguardante nuevo', 'origen': 'Origen',
+    'estado_operativo': 'Estado operativo', 'estado_registro': 'Estado de registro',
+    'marbete_oficial': 'Marbete', 'folio_interno': 'Folio interno', 'num_serie': 'Número de serie',
+    'descripcion': 'Descripción', 'fecha_adquisicion': 'Fecha de adquisición',
+    'costo_adquisicion': 'Costo de adquisición', 'fecha_alta': 'Fecha de alta',
+    'fecha_movimiento': 'Fecha del movimiento', 'fecha_registro': 'Fecha de registro',
+    'fecha_emision': 'Fecha de emisión', 'tipo_movimiento': 'Tipo de movimiento',
+    'requiere_resguardo': 'Requiere resguardo', 'articulo': 'Artículo', 'usuario': 'Usuario',
+    'usuario_emisor': 'Emitido por', 'personal': 'Empleado', 'rol': 'Rol',
+    'numero_empleado': 'Número de empleado', 'nombre_pila': 'Nombre',
+    'primer_apellido': 'Primer apellido', 'segundo_apellido': 'Segundo apellido',
+    'departamento': 'Departamento', 'responsable': 'Responsable', 'codigo': 'Código',
+    'nombre': 'Nombre', 'activo': 'Activo', 'foto': 'Foto', 'motivo': 'Motivo',
+    'num': 'Número interno', 'folio': 'Folio', 'username': 'Usuario', 'ruta_pdf': 'Archivo PDF', 'hash_pdf': 'Huella del PDF',
+}
+
+FECHA_Y_HORA = re.compile(r'^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}')
+
+
 def _texto(valor):
     if valor is None or valor == '':
         return '—'
@@ -84,6 +108,12 @@ def _texto(valor):
         return 'No'
     if isinstance(valor, (dict, list)):
         return json.dumps(valor, ensure_ascii=False)
+    if isinstance(valor, str) and FECHA_Y_HORA.match(valor):
+        momento = parse_datetime(valor)
+        if momento is not None:
+            if timezone.is_aware(momento):
+                momento = timezone.localtime(momento)
+            return momento.strftime('%d/%m/%Y %H:%M')
     return str(valor)
 
 
@@ -91,7 +121,14 @@ def _etiqueta(campo):
     # La API guarda las llaves foráneas con su nombre de columna (tipo_articulo_id).
     if campo.endswith('_id') and campo != 'registro_id':
         campo = campo[:-3]
-    return campo.replace('_', ' ').capitalize()
+    return ETIQUETAS.get(campo) or campo.replace('_', ' ').capitalize()
+
+
+def _valores(b, clave):
+    """Los valores ya traducidos por la API (nombres en vez de códigos); si la API
+    no los manda, o el registro viejo no es un objeto JSON, los guardados."""
+    legible = b.get(clave + '_legible')
+    return legible if isinstance(legible, dict) else b.get(clave)
 
 
 def _cambios(anterior, nuevo):
@@ -139,8 +176,13 @@ def _fila(b):
         'tono': TONO_ACCION.get(b.get('accion'), 'gris'),
         'tabla': TABLAS.get(tabla, tabla),
         'registro': registro,
+        'registro_texto': b.get('registro_texto') or '',
+        # el número interno solo se muestra aparte si el nombre no lo contiene ya
+        'registro_ref': registro if (b.get('registro_texto') and registro != b['registro_texto']
+                                     and ('(%s)' % registro) not in b['registro_texto']) else '',
         'motivo': b.get('motivo') or '',
-        'cambios': _cambios(anterior, nuevo) if (anterior or nuevo) else [],
+        'cambios': (_cambios(_valores(b, 'valor_anterior'), _valores(b, 'valor_nuevo'))
+                    if (anterior or nuevo) else []),
         'es_alta': anterior is None,
         'url': url,
         'texto_enlace': texto_enlace,

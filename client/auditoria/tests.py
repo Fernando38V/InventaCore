@@ -227,7 +227,68 @@ class FilasTests(BaseBitacora):
         self.assertNotContains(r, '<th>Antes</th>', html=False)
         self.assertContains(r, 'Alta')
         self.assertContains(r, '<td>No</td>', html=False)      # booleano legible
-        self.assertContains(r, '<td>Tipo articulo</td>', html=False)  # sin el _id
+        self.assertContains(r, '<td>Tipo de artículo</td>', html=False)  # sin el _id y con acento
+
+    def test_muestra_nombres_en_vez_de_codigos(self):
+        self.entrar()
+        self.api.respuestas[('GET', 'bitacora/')] = pagina([registro(
+            accion='UPDATE', registro_texto='Laptop (02-520-00003)',
+            valor_anterior={'resguardante': 1, 'ubicacion': 'UBI-OFI'},
+            valor_nuevo={'resguardante': 2, 'ubicacion': 'UBI-LAB1'},
+            valor_anterior_legible={'resguardante': 'Admin Prueba (E001)',
+                                    'ubicacion': 'Oficina de Informática (UBI-OFI)'},
+            valor_nuevo_legible={'resguardante': 'Beto Ruiz Soto (E900)',
+                                 'ubicacion': 'Laboratorio de Informática 1 (UBI-LAB1)'})])
+        r = self.client.get('/auditoria/')
+        self.assertContains(r, 'Admin Prueba (E001)')
+        self.assertContains(r, 'Laboratorio de Informática 1 (UBI-LAB1)')
+        self.assertContains(r, '<td>Resguardante</td>', html=False)
+        self.assertContains(r, '<td>Ubicación</td>', html=False)
+        self.assertNotContains(r, '<td>UBI-LAB1</td>', html=False)       # ya no el código suelto
+        self.assertContains(r, 'Laptop (02-520-00003)')                  # nombre del registro
+        self.assertContains(r, 'N.º 12')                                 # y su número interno aparte
+
+    def test_sin_valores_legibles_cae_a_los_guardados(self):
+        self.entrar()
+        self.api.respuestas[('GET', 'bitacora/')] = pagina([registro(
+            valor_anterior={'ubicacion': 'UBI-OFI'}, valor_nuevo={'ubicacion': 'UBI-LAB1'})])
+        r = self.client.get('/auditoria/')
+        self.assertContains(r, 'UBI-OFI')
+        self.assertContains(r, 'UBI-LAB1')
+        self.assertNotContains(r, 'N.º')
+
+    def test_el_numero_no_se_repite_si_ya_esta_en_el_nombre(self):
+        self.entrar()
+        self.api.respuestas[('GET', 'bitacora/')] = pagina([
+            registro(modulo='movimientos', tabla_afectada='movimiento', registro_id='MOV-0007',
+                     registro_texto='MOV-0007')])
+        self.assertNotContains(self.client.get('/auditoria/'), 'N.º')
+
+    def test_el_numero_aparece_aunque_este_dentro_del_marbete(self):
+        self.entrar()
+        self.api.respuestas[('GET', 'bitacora/')] = pagina([
+            registro(registro_id='2', registro_texto='Laptop (02-520-00004)')])
+        self.assertContains(self.client.get('/auditoria/'), 'N.º 2')
+
+    def test_fecha_y_hora_guardadas_se_muestran_en_hora_local(self):
+        self.entrar()
+        self.api.respuestas[('GET', 'bitacora/')] = pagina([registro(
+            accion='INSERT', valor_anterior=None,
+            valor_nuevo={'fecha_alta': '2026-11-26 18:00:41.036614+00:00', 'fecha_adquisicion': '2024-01-15'})])
+        r = self.client.get('/auditoria/')
+        self.assertContains(r, '26/11/2026 10:00')           # UTC-8 en Tijuana
+        self.assertContains(r, '2024-01-15')                # una fecha sin hora queda igual
+
+    def test_foto_se_entiende(self):
+        self.entrar()
+        self.api.respuestas[('GET', 'bitacora/')] = pagina([registro(
+            valor_anterior={'foto': None}, valor_nuevo={'foto': '4bae43837702'},
+            valor_anterior_legible={'foto': 'Sin foto'},
+            valor_nuevo_legible={'foto': 'Con foto (huella 4bae43837702)'})])
+        r = self.client.get('/auditoria/')
+        self.assertContains(r, 'Sin foto')
+        self.assertContains(r, 'Con foto (huella 4bae43837702)')
+        self.assertContains(r, '<td>Foto</td>', html=False)
 
     def test_valor_que_no_es_json_se_muestra_tal_cual(self):
         self.entrar()
