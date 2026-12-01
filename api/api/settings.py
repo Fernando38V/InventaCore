@@ -187,6 +187,9 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 10,
     'EXCEPTION_HANDLER': 'api.errores.manejador_de_errores',
 }
+if PRODUCCION:
+    # Sin la interfaz navegable de DRF: la API solo responde JSON al cliente.
+    REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = ['rest_framework.renderers.JSONRenderer']
 
 # El token de acceso vence al día siguiente de iniciar sesión.
 TOKEN_VIGENCIA_HORAS = 24
@@ -200,7 +203,11 @@ CONTADORA_NOMBRE = (_exigir('CONTADORA_NOMBRE') if PRODUCCION
                     else os.environ.get('CONTADORA_NOMBRE', '').strip())
 INSTITUCION_NOMBRE = 'CONALEP Plantel Tijuana II'
 # Carpeta del servidor donde se guardan los PDF emitidos (no se sobrescriben).
-RESGUARDOS_DIR = BASE_DIR / 'resguardos_pdf'
+# No están en la base de datos: hay que respaldarla junto con la base.
+# En el servidor conviene ponerla fuera de la carpeta del código con
+# INVENTACORE_RESGUARDOS_DIR, para que una actualización no la toque.
+RESGUARDOS_DIR = Path(os.environ.get('INVENTACORE_RESGUARDOS_DIR', '').strip()
+                      or BASE_DIR / 'resguardos_pdf')
 
 
 # --- Registro de errores en producción ------------------------------------------

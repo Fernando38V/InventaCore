@@ -163,8 +163,8 @@ Preguntas para la Contadora: ¿cada cuánto hacen el levantamiento y cómo lo ha
 Impacto si se aprueba: DER, diccionario, SQL y migraciones, RF nuevos (ampliación), tesina (DER y anexos), pruebas.
 
 PEND-027 — Fotografía en la ficha del artículo
-Estado: PROPUESTA (sugerida por el asesor empresarial el 11/11/2026; falta validar con Adad)
-Prioridad: MEDIA (ampliación del software)
+Estado: IMPLEMENTADO Y PROBADO (26/11/2026), ver DEC-026. La foto quedó en la base de datos, no en una carpeta; la propuesta de abajo se conserva como historial. Pendiente opcional: subirla al registrar el artículo.
+Prioridad: —
 
 - Una foto por artículo, opcional. Se puede adjuntar al dar de alta manualmente y después desde la ficha. En la carga masiva no hay foto: se agrega luego desde la ficha. Cambiarla queda en BITACORA.
 - Formatos JPG, PNG y WebP; tamaño máximo (propuesta: 5 MB); reducir a unos 1200 px al subirla (Pillow ya está instalado por el QR).
@@ -176,6 +176,7 @@ Prioridad: MEDIA (ampliación del software)
   Impacto si se aprueba: modelo y migración (campo de imagen), API de subida y lectura, cliente (alta, ficha), pruebas, DER y diccionario.
 
 PEND-028 — Despliegue en un servidor local del plantel
+Avance 30/11/2026 (DEC-027): sistema operativo decidido (Windows 10/11, equipo dedicado con internet); configuración de producción lista y probada (variables de entorno, DEBUG apagado, API solo JSON, WhiteNoise, waitress, MariaDB con usuario propio y max_allowed_packet=16M, respaldo y restauración con mariadb-dump probados). Falta: ensayo de instalación limpia en la PC de Fernando, servicios de Windows (NSSM o Programador de tareas), respaldo programado de la base y de la carpeta de resguardos, guía de instalación, IP fija y decisión de HTTPS. La sugerencia a Adad sobre la interfaz navegable de DRF ya se hizo (DEC-027).
 Estado: RESPUESTA DEL ASESOR (19/11/2026); falta confirmarla con el área de Informática. No es decisión.
 Prioridad: ALTA (la estadía termina el 26/11/2026)
 

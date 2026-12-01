@@ -219,3 +219,32 @@ Decisión:
 - La búsqueda `q` también encuentra por nombre: la palabra se traduce a los códigos e ids cuyo nombre la contiene (catálogos, ubicaciones, departamentos, roles, empleados, usuarios y tipo de artículo) y se buscan esos valores en lo guardado. Si una palabra coincide con más de 100 registros de una tabla, esa tabla no se traduce (la búsqueda normal sigue).
 - No se guarda el nombre que tenía el registro en el momento del cambio: haría falta cambiar lo que se escribe en la bitácora y solo aplicaría a registros nuevos. Como el código va entre paréntesis y los catálogos no se borran, se considera suficiente.
   Impacto: `api/auditoria/` (`legible.py`, `serializers.py`, `busqueda.py`, `views.py`), contrato v16; `client/auditoria/` (`views.py`, `listado.html`); pruebas. Cambio hecho por Fernando en `api/` (Adad ya no participa); sin migraciones.
+
+## DEC-026 — Foto del artículo guardada en la base de datos
+
+Estado: CONFIRMADA (26/11/2026; API de Adad en la rama `foto-articulo-blob`, interfaz de Fernando; probada por Fernando con una foto de celular)
+Decisión:
+
+- Una foto por artículo, opcional, guardada en la base de datos (tabla `articulo_foto`, LONGBLOB, con tipo MIME, hash SHA-256 y fecha). Sustituye la propuesta de PEND-027 de guardarla en una carpeta: así entra sola en el respaldo de la base.
+- API: `GET`, `POST` y `DELETE` en `/articulos/<num>/foto/` (DELETE con formulario, no JSON); `tiene_foto` en el listado y la ficha. Acepta JPG, PNG y WebP revisados por contenido, máximo 5 MB; corrige la orientación, quita metadatos y la reduce a 1200 px en JPEG. La misma foto dos veces se rechaza.
+- Motivo opcional en la primera foto y obligatorio al cambiarla o quitarla; la bitácora guarda solo una huella de 12 caracteres, nunca la imagen.
+- Cliente: tarjeta "Foto del artículo" en la ficha, con ampliar, agregar, cambiar y quitar; el navegador reduce la imagen a 1600 px antes de enviarla y el cliente la entrega sin caché. Administrador escribe; Consulta solo ve.
+- Requiere `max_allowed_packet` de al menos 8 MB en MariaDB (se usa 16 MB, DEC-027). Las fotos hacen más pesado el respaldo de la base.
+- Fuera de alcance por ahora: subir la foto al registrar el artículo y varias fotos por artículo.
+  Impacto: `api/articulos/` (modelo, migración 0004, `fotos.py`), contrato v15, `InventaCore_db.sql`; `client/equipos/` (`views_foto.py`, ficha, `_modal_foto.html`), `client/api.py`. Ampliación del software, fuera del alcance académico de la tesina.
+
+## DEC-027 — Configuración de producción en el servidor del plantel
+
+Estado: CONFIRMADA (30/11/2026; Fernando decide Windows 10/11 en un equipo dedicado con internet e instalación normal; Docker queda como alternativa documentada para después)
+Decisión:
+
+- Un solo `settings.py` por proyecto. Sin variables de entorno se comporta como en desarrollo; con `INVENTACORE_ENTORNO=produccion` exige las variables y no arranca si falta alguna (`DJANGO_SECRET_KEY`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CONTADORA_NOMBRE` en la API; `DJANGO_SECRET_KEY` y `DJANGO_ALLOWED_HOSTS` en el cliente). En producción `DEBUG` siempre es False y la base no puede usar `root`.
+- El nombre de la Contadora sale del código y se lee de `CONTADORA_NOMBRE`.
+- La API responde solo JSON en producción (sin la interfaz navegable de DRF) y escucha en 127.0.0.1; solo el cliente se abre a la red.
+- La carpeta de los PDF de resguardo se puede poner fuera del código con `INVENTACORE_RESGUARDOS_DIR`. Los PDF no están en la base: el respaldo debe incluir la base **y** esa carpeta.
+- Servidor de aplicaciones: waitress (API en 127.0.0.1:8000, cliente en 0.0.0.0:8001), como servicio de Windows. Archivos estáticos con WhiteNoise, después de `collectstatic`; sin servidor web al frente mientras no haya HTTPS. `requirements-prod.txt` agrega waitress y WhiteNoise.
+- MariaDB instalado aparte (no XAMPP), base `inventacore_db` en utf8mb4, usuario propio con permisos solo sobre esa base y `max_allowed_packet=16M`. Respaldo con `mariadb-dump --single-transaction --hex-blob`.
+- Primer administrador con `python manage.py crear_admin_inicial` y catálogos con `python manage.py cargar_catalogos_iniciales`.
+- `check --deploy` deja 4 avisos, todos de HTTPS (HSTS, redirección, cookies seguras); se aceptan mientras no se decida HTTPS (PEND-028).
+  Impacto: `api/api/settings.py`, `client/client/settings.py`, `api/movimientos/resguardos.py`, `.gitignore`, `requirements-prod.txt`; pruebas `api/api/test_settings_produccion.py`. Parches 01 y 02 preparados el 23/11/2026 en el chat de despliegue; este cierra lo que faltaba. Probado con MariaDB 10.11 y waitress en modo producción.
+
