@@ -1,0 +1,7 @@
+# Usuario de MariaDB para el respaldo (DEC-027).
+# Copiar a C:\InventaCore\config\respaldo.cnf y poner la contrasena de la base.
+# Asi la contrasena no aparece en la linea de comandos ni en el Programador de tareas.
+[client]
+user=inventacore
+password=PEGAR-AQUI-LA-CONTRASENA-DE-LA-BASE
+host=127.0.0.1
