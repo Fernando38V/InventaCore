@@ -21,13 +21,41 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'clave-solo-para-desarrollo-local')
+# --- Entorno -----------------------------------------------------------------
+# Sin variables de entorno, el proyecto se comporta como en desarrollo.
+# En el servidor se define INVENTACORE_ENTORNO=produccion y las demás variables
+# (ver el checklist de despliegue). Ningún secreto se escribe en este archivo.
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = []
+class ConfiguracionIncompleta(RuntimeError):
+    """Falta o sobra una variable de entorno obligatoria en producción."""
+
+
+def _lista_entorno(nombre):
+    """Lee una variable con valores separados por comas."""
+    return [v.strip() for v in os.environ.get(nombre, '').split(',') if v.strip()]
+
+
+def _exigir(nombre):
+    valor = os.environ.get(nombre, '').strip()
+    if not valor:
+        raise ConfiguracionIncompleta(f'En producción falta la variable de entorno {nombre}.')
+    return valor
+
+
+PRODUCCION = os.environ.get('INVENTACORE_ENTORNO', '').strip().lower() == 'produccion'
+
+if PRODUCCION:
+    SECRET_KEY = _exigir('DJANGO_SECRET_KEY')
+    if os.environ.get('DJANGO_DEBUG', 'False').strip().lower() not in ('false', '0', 'no', ''):
+        raise ConfiguracionIncompleta('En producción DJANGO_DEBUG debe ser False.')
+    DEBUG = False
+    # La API solo se usa desde el mismo servidor (el cliente le habla por 127.0.0.1).
+    ALLOWED_HOSTS = _lista_entorno('DJANGO_ALLOWED_HOSTS') or ['127.0.0.1', 'localhost']
+else:
+    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'clave-solo-para-desarrollo-local')
+    DEBUG = os.environ.get('DJANGO_DEBUG', 'True').strip().lower() in ('true', '1', 'si', 'sí')
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]'] + _lista_entorno('DJANGO_ALLOWED_HOSTS')
 
 
 # Application definition
@@ -86,11 +114,12 @@ WSGI_APPLICATION = 'api.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'inventacore_db',
-        'USER': 'root',
-        'PASSWORD': '',
-        'HOST': '127.0.0.1',
-        'PORT': '3306',
+        # En desarrollo se usan los valores de XAMPP; en producción vienen del entorno.
+        'NAME': os.environ.get('DB_NAME', 'inventacore_db'),
+        'USER': os.environ.get('DB_USER', 'root'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
+        'PORT': os.environ.get('DB_PORT', '3306'),
         'OPTIONS': {
             'charset': 'utf8mb4',
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
@@ -102,6 +131,12 @@ DATABASES = {
         },
     }
 }
+
+if PRODUCCION:
+    _exigir('DB_NAME')
+    _exigir('DB_PASSWORD')
+    if _exigir('DB_USER') == 'root':
+        raise ConfiguracionIncompleta('En producción la base no debe usar el usuario root.')
 
 
 # Password validation
@@ -158,8 +193,23 @@ TOKEN_VIGENCIA_HORAS = 24
 
 # --- Resguardos en PDF (RF-18, DEC-007, DEC-016) -----------------------------
 # Nombre completo de la Contadora que firma como responsable de seguimiento.
+# Es un dato personal: se lee de la variable de entorno CONTADORA_NOMBRE.
 # Sin él, la API no emite resguardos y avisa que falta configurarlo.
-CONTADORA_NOMBRE = 'Lic. Jania Elizabeth Cardenas Vela'
+# En producción es obligatorio.
+CONTADORA_NOMBRE = (_exigir('CONTADORA_NOMBRE') if PRODUCCION
+                    else os.environ.get('CONTADORA_NOMBRE', '').strip())
 INSTITUCION_NOMBRE = 'CONALEP Plantel Tijuana II'
 # Carpeta del servidor donde se guardan los PDF emitidos (no se sobrescriben).
 RESGUARDOS_DIR = BASE_DIR / 'resguardos_pdf'
+
+
+# --- Registro de errores en producción ------------------------------------------
+# Con DEBUG apagado Django no muestra los errores en la consola; así quedan en
+# la salida del proceso (waitress o el servicio) para poder revisarlos.
+if PRODUCCION:
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'handlers': {'consola': {'class': 'logging.StreamHandler'}},
+        'loggers': {'django': {'handlers': ['consola'], 'level': 'WARNING', 'propagate': False}},
+    }

@@ -33,7 +33,7 @@ def nombre_contadora():
     nombre = (getattr(settings, 'CONTADORA_NOMBRE', '') or '').strip()
     if not nombre:
         raise ValidationError({'detalle': (
-            'Falta configurar el nombre de la Contadora (CONTADORA_NOMBRE en settings.py).')})
+            'Falta configurar el nombre de la Contadora (variable de entorno CONTADORA_NOMBRE).')})
     return nombre
 
 
