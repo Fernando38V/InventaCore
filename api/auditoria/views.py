@@ -1,7 +1,8 @@
 """Lectura de la bitácora de auditoría (RF-21, PEND-024). Solo el Administrador.
 
 GET /bitacora/          lista paginada, la más reciente primero. Filtros:
-    q                   busca en usuario, módulo, acción, tabla, registro, motivo y valores
+    q                   busca en usuario, módulo, acción, tabla, registro, motivo y valores;
+                        también por nombre (empleado, ubicación, tipo…), DEC-025
     usuario             número o nombre de usuario (exacto)
     modulo              exacto, por ejemplo articulos, movimientos, carga_masiva
     accion              INSERT, UPDATE o DELETE
@@ -18,6 +19,7 @@ from rest_framework import mixins, serializers, viewsets
 
 from api.permisos import SoloAdministrador
 from auditoria.models import Bitacora
+from auditoria.busqueda import por_nombre
 from auditoria.serializers import BitacoraSerializer
 
 
@@ -78,5 +80,6 @@ class BitacoraViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                 Q(usuario__username__icontains=palabra) | Q(modulo__icontains=palabra)
                 | Q(accion__icontains=palabra) | Q(tabla_afectada__icontains=palabra)
                 | Q(registro_id__icontains=palabra) | Q(motivo__icontains=palabra)
-                | Q(valor_anterior__icontains=palabra) | Q(valor_nuevo__icontains=palabra))
+                | Q(valor_anterior__icontains=palabra) | Q(valor_nuevo__icontains=palabra)
+                | por_nombre(palabra))
         return consulta

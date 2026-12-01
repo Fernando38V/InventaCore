@@ -108,3 +108,38 @@ class CasosBordeTests(BitacoraBase):
             r = self.c.get('/api/bitacora/')
         self.assertEqual(len(r.data['results']), 10)
         self.assertLessEqual(len(diez), len(una) + 1)      # +1: la tabla de personal entra una sola vez
+
+
+class BusquedaPorNombreTests(Base):
+    def buscar(self, q):
+        r = self.c.get('/api/bitacora/', {'q': q})
+        self.assertEqual(r.status_code, 200, r.data)
+        return r.data['results']
+
+    def test_por_nombre_del_resguardante(self):
+        a = self.alta(resguardante=self.beto.num)
+        filas = self.buscar('Beto')
+        self.assertTrue(filas)
+        self.assertIn(str(a['num']), [f['registro_id'] for f in filas if f['tabla_afectada'] == 'articulo'])
+
+    def test_por_nombre_de_ubicacion_y_tipo(self):
+        a = self.alta()
+        self.mov(tipo='REUB', articulo=a['num'], ubicacion='UBI-LAB1', motivo='Remodelación')
+        self.assertTrue(any(f['tabla_afectada'] == 'movimiento' for f in self.buscar('Laboratorio')))
+        self.assertTrue(self.buscar('laptop'))                       # tipo de artículo, sin acentos ni mayúsculas
+
+    def test_un_id_no_confunde_con_otros_numeros(self):
+        # Beto no aparece en ningún registro: buscarlo no debe traer el alta de Ana
+        # aunque su número coincida con algún otro valor numérico.
+        self.alta()
+        self.assertEqual(self.buscar('Beto'), [])
+
+    def test_la_busqueda_por_texto_sigue_igual(self):
+        self.alta()
+        self.assertTrue(self.buscar('UBI-OFI'))
+        self.assertTrue(self.buscar('Latitude'))
+        self.assertEqual(self.buscar('zzzz-no-existe'), [])
+
+    def test_por_nombre_del_usuario_que_hizo_el_cambio(self):
+        self.alta()
+        self.assertTrue(self.buscar('Admin'))

@@ -216,5 +216,6 @@ Decisión:
 - Se resuelve con una consulta por tabla y por página, no una por fila.
 - El cliente muestra los valores legibles, etiquetas de campo con acentos (por ejemplo "Tipo de artículo") y las fechas con hora en hora local; si la API no manda los valores legibles, muestra los guardados.
 - Se muestra el nombre **actual** del registro, no el que tenía al momento del cambio.
-- La búsqueda `q` sigue buscando en los valores guardados (códigos e ids), no en los nombres traducidos. Pendiente de decidir si se amplía.
-  Impacto: `api/auditoria/` (`legible.py`, `serializers.py`), contrato v16; `client/auditoria/` (`views.py`, `listado.html`); pruebas. Cambio hecho por Fernando en `api/` (Adad ya no participa); sin migraciones.
+- La búsqueda `q` también encuentra por nombre: la palabra se traduce a los códigos e ids cuyo nombre la contiene (catálogos, ubicaciones, departamentos, roles, empleados, usuarios y tipo de artículo) y se buscan esos valores en lo guardado. Si una palabra coincide con más de 100 registros de una tabla, esa tabla no se traduce (la búsqueda normal sigue).
+- No se guarda el nombre que tenía el registro en el momento del cambio: haría falta cambiar lo que se escribe en la bitácora y solo aplicaría a registros nuevos. Como el código va entre paréntesis y los catálogos no se borran, se considera suficiente.
+  Impacto: `api/auditoria/` (`legible.py`, `serializers.py`, `busqueda.py`, `views.py`), contrato v16; `client/auditoria/` (`views.py`, `listado.html`); pruebas. Cambio hecho por Fernando en `api/` (Adad ya no participa); sin migraciones.

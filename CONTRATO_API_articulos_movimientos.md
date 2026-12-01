@@ -444,7 +444,7 @@ Paginada de 10 en 10 (`?page=2`), la más reciente primero.
 
 | Filtro | Qué hace |
 |---|---|
-| `q` | Busca palabras en usuario, módulo, acción, tabla, registro, motivo y valores |
+| `q` | Busca palabras en usuario, módulo, acción, tabla, registro, motivo y valores; desde v16 también por nombre (empleado, usuario, ubicación, catálogos, tipo de artículo) |
 | `usuario` | Número o nombre de usuario (exacto) |
 | `modulo` | Exacto, sin distinguir mayúsculas: `articulos`, `movimientos`, `resguardos`, `carga_masiva`, `usuarios`, etc. |
 | `accion` | `INSERT`, `UPDATE` o `DELETE` (baja lógica) |
