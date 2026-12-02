@@ -1,0 +1,356 @@
+﻿campo,texto,valor
+ubicacion,LABORATORIO 1,Laboratorio de Informática 1
+ubicacion,LABORATORIO 2,Laboratorio de Informática 2
+ubicacion,OFCINA DE INFORMATICA,Oficina de Informática
+ubicacion,LABORATORIO INFORMATICA 1,Laboratorio de Informática 1
+ubicacion,OFICINA INFORMATICA,Oficina de Informática
+ubicacion,OFICINA LABORATORIO DE INFORMATICA,Oficina de Informática 2
+ubicacion,MODULO BIBLIOTECA,Módulo de biblioteca
+ubicacion,ESCOLARES,Servicios escolares
+ubicacion,VINCULACION,Promoción y vinculación
+ubicacion,OFICINA DE LABORATORIO DE INFORMATICA,Oficina de Informática 2
+ubicacion,BODEGA CANCHAS,Bodega de canchas
+ubicacion,BODEGA CANCHA,Bodega de canchas
+ubicacion,ESCOLARES*,Servicios escolares
+ubicacion,BODEGA GASTRONOMIA,Bodega de gastronomía
+ubicacion,OFICINA DE LABORATORIOS DE INFORMATICA,Oficina de Informática 2
+ubicacion,FINANZAS*,Finanzas
+ubicacion,INFOMARTICA*,Oficina de Informática
+ubicacion,LABORATORIO INFORMATICA 2,Laboratorio de Informática 2
+ubicacion,ESCOLARES-CAMARAS,Servicios escolares
+ubicacion,F.T.DOCENTES,Formación técnica
+ubicacion,ECOLARES*,Servicios escolares
+ubicacion,OFICINA SINDICATO,Oficina sindical
+ubicacion,PRECEPTOR 1,Preceptorías
+ubicacion,SALA DE LECTURA BIBLIOTECA,Sala de lectura (biblioteca)
+ubicacion,FOMACION TECNICA,Formación técnica
+ubicacion,INFOMATICA*,Oficina de Informática
+ubicacion,SINDICATO DE MAESTROS,Oficina sindical
+ubicacion,CASETA,Caseta peatonal
+ubicacion,LABORATORIO DE ADMINISTRACION - DOCENTE,Laboratorio de Administración
+ubicacion,BODEGA MANTENIMIENTO,Bodega de mantenimiento
+ubicacion,ESCOLARES-MATUTINO,Servicios escolares
+ubicacion,ESCOLARES-TITULACIÓN,Titulación
+ubicacion,ESCOLARES-ORIENTACION,Orientación educativa
+ubicacion,PRECEPTOR 2,Preceptorías
+ubicacion,LABORATORIO INFORMATICA 1 - DOCENTE,Laboratorio de Informática 1
+ubicacion,BAÑOS INFORMATICA,Baños de Informática
+ubicacion,BIBLIOTECA PASILLO,Biblioteca
+ubicacion,ESCOLARES-VESPERTINO,Servicios escolares
+ubicacion,ESCOLARES-JEFATURA,Servicios escolares
+ubicacion,FORMACION TECNICA M,Formación técnica
+ubicacion,FORMACION TECNICA V,Formación técnica
+ubicacion,COORDINACION PRECEPTOR,Preceptorías
+ubicacion,SALA DOCENTES,Sala de docentes
+ubicacion,SALON 15 PASILLO,Salón 15
+ubicacion,ADMINISTRATIVO PASILLO,Pasillo administrativo
+ubicacion,BAÑOS CANCHAS,Baños de canchas
+ubicacion,ENTRADA PARKING,Entrada de estacionamiento
+ubicacion,TALLERES DE INFORMATICA,Talleres
+ubicacion,SISTERNA,Cisterna
+ubicacion,BODEGA FINANZAS,Bodega de finanzas
+ubicacion,BODEGA ESCOLARES,Bodega de servicios escolares
+ubicacion,COMEDOR ADMINNISTRATIVOS,Comedor de administrativos
+ubicacion,DEPORTES,Promoción deportiva
+ubicacion,ARCHIVO BODEGA,Archivo muerto
+ubicacion,OFICINA DE INFORMATICA (ALMACÉN),Oficina de Informática
+ubicacion,BODEGA PRECEPTORIAS,Bodega de preceptorías
+ubicacion,CARCAMO-MANTENIMIENTO,Cárcamo de mantenimiento
+tipo_articulo,MESABANCO CON PALETA TIPO ESCOLAR ESTRUCTURA METALICA CROMADA,Mobiliario|Mesabanco
+tipo_articulo,SILLA ESTUDIANTIL,Mobiliario|Silla
+tipo_articulo,COMPUTADORA DE ESCRITORIO,Equipo de cómputo y comunicaciones|Computadora
+tipo_articulo,SILLA PLEGABLE METALICA,Mobiliario|Silla
+tipo_articulo,"BUTACA CLASS E , PROFUNDIDAD ABIERTA",Mobiliario|Butaca
+tipo_articulo,SILLA APILABLE,Mobiliario|Silla
+tipo_articulo,MESA PARA COMPUTADORA,Mobiliario|Mesa
+tipo_articulo,SILLA PARA VISITANTE DE ALTA RESISTENCIA,Mobiliario|Silla
+tipo_articulo,BANCO BAJO,Mobiliario|Banco
+tipo_articulo,CÁMARAS DE VIGILANCIA,Seguridad y control de acceso|Cámara de vigilancia
+tipo_articulo,MESA DE HERRERIA,Mobiliario|Mesa
+tipo_articulo,RESPALDO POR BATERIA UPS,Equipo de cómputo y comunicaciones|No break / UPS
+tipo_articulo,MONITOR SIN CABLES,Equipo de cómputo y comunicaciones|Monitor
+tipo_articulo,MESA DE TRABAJO,Mobiliario|Mesa
+tipo_articulo,ARCHIVERO METALICO,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,MESA DE PERFIL EN MELAMINA CON ESTRUCTURA  METALICA,Mobiliario|Mesa
+tipo_articulo,MESA TIPO ESCRITORIO PARA SALONES,Mobiliario|Mesa
+tipo_articulo,SILLA PARA MAESTRO EN AULA,Mobiliario|Silla
+tipo_articulo,NO BREAK,Equipo de cómputo y comunicaciones|No break / UPS
+tipo_articulo,SILLA TIPO TRINEO,Mobiliario|Silla
+tipo_articulo,LOCKER METALICO DE 5 PTAS. CON REJILLAS,Mobiliario|Locker
+tipo_articulo,SISTEMAS DE AIRE ACONDICIONADO,Climatización y ventilación|Aire acondicionado
+tipo_articulo,ARCHIVERO,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,BOCINA,Equipo audiovisual|Audio
+tipo_articulo,"SILLA EJECUTIVA, RESPALDO EN MALLA NEGRA",Mobiliario|Silla
+tipo_articulo,MESA DE TRABAJO BINARIAS AULA TIPO,Mobiliario|Mesa
+tipo_articulo,BUTACAS,Mobiliario|Butaca
+tipo_articulo,SILLA DE VISITA SIN RUEDAS,Mobiliario|Silla
+tipo_articulo,SILLA SECRETARIAL,Mobiliario|Silla
+tipo_articulo,BATIDORA,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,COMPUTADORA PORTATIL-LAPTOP,Equipo de cómputo y comunicaciones|Computadora
+tipo_articulo,TERMINAL FACIAL-Biometrico,Seguridad y control de acceso|Control de acceso
+tipo_articulo,"CEPILLO CON RASPADOR 27""",Cocina y comedor|Utensilios de cocina
+tipo_articulo,BASCULA  DIGITAL,Laboratorio y taller|Báscula / balanza
+tipo_articulo,CAMARA DE SEGURIDAD,Seguridad y control de acceso|Cámara de vigilancia
+tipo_articulo,SILLA DE VISITA,Mobiliario|Silla
+tipo_articulo,ESTUFA,Cocina y comedor|Estufa / horno
+tipo_articulo,PIZARRON ELECTRÓNICO,Mobiliario|Pizarrón
+tipo_articulo,SWITCH DE RED,Equipo de cómputo y comunicaciones|Equipo de red
+tipo_articulo,EXTINGUIDOR DE PARED,Seguridad y control de acceso|Extinguidor
+tipo_articulo,SILLA TUBULAR,Mobiliario|Silla
+tipo_articulo,MESA DE TRABAJO BINARIA,Mobiliario|Mesa
+tipo_articulo,TELEFONO INALAMBRICO,Equipo de cómputo y comunicaciones|Teléfono
+tipo_articulo,SILLON COLOR VINO TAPIZADO TELA ESTRUCTURA DE MADERA,Mobiliario|Sillón
+tipo_articulo,ARCHIVERO METALICO DE 4 GAVETAS,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,MESA PARA LABORATORIO QUIMICO-BIOLOGICO DIMENSIONES 1800X800X900 MM.,Mobiliario|Mesa
+tipo_articulo,ESCRITORIO SEMIEJECUTIVO,Mobiliario|Escritorio
+tipo_articulo,LICUADORA WARING,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,ALTAVOZ,Equipo audiovisual|Audio
+tipo_articulo,COMPUTADORA PERSONAL DE ESCRITORIO,Equipo de cómputo y comunicaciones|Computadora
+tipo_articulo,OLLA ALUMINIO 24 QTS,Cocina y comedor|Utensilios de cocina
+tipo_articulo,BUDINERA DE ALUMINIO 15 QTS,Cocina y comedor|Utensilios de cocina
+tipo_articulo,TAPA ALUMINIO 20-24 QTS,Cocina y comedor|Utensilios de cocina
+tipo_articulo,TAPA DE ALUMINIO OLLA 32-40 QTS,Cocina y comedor|Utensilios de cocina
+tipo_articulo,SILLA DE OFICINA,Mobiliario|Silla
+tipo_articulo,TORNIQUETE,Seguridad y control de acceso|Control de acceso
+tipo_articulo,ANTENA DE PUNTO DE ACCESO,Equipo de cómputo y comunicaciones|Equipo de red
+tipo_articulo,CÁMARAS DE VIGILANCIA-BALA,Seguridad y control de acceso|Cámara de vigilancia
+tipo_articulo,MESAS DE TRABAJO,Mobiliario|Mesa
+tipo_articulo,ARCHIVERO METALICO DE CAJONES DONACION OF. MIGRACION,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,CONTROL DE ASISTENCIA BIOMETRICO,Seguridad y control de acceso|Control de acceso
+tipo_articulo,BANCO PARA BARRA,Mobiliario|Banco
+tipo_articulo,SILLA GIRATORIA,Mobiliario|Silla
+tipo_articulo,EQUIPO CIENTIFICO E INVESTIGACION,Laboratorio y taller|Equipo de laboratorio
+tipo_articulo,JGO ACCESORIOS COCINA,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,BARRA DE SERVICIO,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,REFRIGERADOR,Cocina y comedor|Refrigeración
+tipo_articulo,MESA PARA PREPARACIÓN,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,CIRCUITO CERRADO DE TV,Seguridad y control de acceso|Cámara de vigilancia
+tipo_articulo,ESTANTE- LOCKER,Mobiliario|Locker
+tipo_articulo,SILLA TIPO SECRETARIAL. GIRATORIA. FORRADA EN TELA,Mobiliario|Silla
+tipo_articulo,SILLON SEMI EJECUTIVO RESPALDO BAJO,Mobiliario|Sillón
+tipo_articulo,SILLON FIJO FORRO DE TELA Y TUBULAR CUADRADO ALUMINIO,Mobiliario|Sillón
+tipo_articulo,BASCULA,Laboratorio y taller|Báscula / balanza
+tipo_articulo,MOLINO PARA COCINA,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,TANQUE ESTACIONARIO,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,TARJETAS PARA PROCESAMIENTO,Equipo de cómputo y comunicaciones|Componente de cómputo
+tipo_articulo,BARRERA VEHICULAR,Seguridad y control de acceso|Control de acceso
+tipo_articulo,DISCO DURO,Equipo de cómputo y comunicaciones|Componente de cómputo
+tipo_articulo,ESCRITORIO DONACION OF. DE MIGRACION,Mobiliario|Escritorio
+tipo_articulo,FREGADERO PARA CRISTALERIA,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,CAMPANA DE EXTRACCION 3.25*1.20*50 FABRICACION ESPECIAL,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,CHAFING DISH DE ACERO  INOXIDABLE. ESTILO FRANCES,Cocina y comedor|Utensilios de cocina
+tipo_articulo,MESA INDIVIDUAL PARA INFORMATICA,Mobiliario|Mesa
+tipo_articulo,ESCRITORIO METALICO EJECUTIVO CON CUBIERTA FORRADA PLASTICO LAMINADO,Mobiliario|Escritorio
+tipo_articulo,ESCRITORIO EJECUTIVO MADERA COMP,Mobiliario|Escritorio
+tipo_articulo,MESA PARA PREPARACION Y DEMOSTRACION,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,BALANZAS ANALITICAS,Laboratorio y taller|Báscula / balanza
+tipo_articulo,BALANZA GRANATARIA,Laboratorio y taller|Báscula / balanza
+tipo_articulo,CENTRIFUGA CON ROTOR,Laboratorio y taller|Equipo de laboratorio
+tipo_articulo,BALANZAS DIGITALES,Laboratorio y taller|Báscula / balanza
+tipo_articulo,BALANZA DIGITAL DE 500 MLGMS,Laboratorio y taller|Báscula / balanza
+tipo_articulo,ESTUFON 2 QUEMADORES,Cocina y comedor|Estufa / horno
+tipo_articulo,MESA DE TRABAJO PARA MAESTRO,Mobiliario|Mesa
+tipo_articulo,LIBRERO,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,EXTRACTOR DE JUGOS,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,SOPLADORA GAS,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,IMPRESORA LASER B/N,Equipo de cómputo y comunicaciones|Impresora
+tipo_articulo,TERMOMETRO DIGITAL INFRAROJO,Laboratorio y taller|Equipo de laboratorio
+tipo_articulo,BASCULA DIGITAL PORCIONADORA,Laboratorio y taller|Báscula / balanza
+tipo_articulo,TERMOMETRO CON PEDESTAL Y DISPENSADOR DIGITAL,Laboratorio y taller|Equipo de laboratorio
+tipo_articulo,SOPLADORA,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,BOTIQUIN PRIMEROS AUXILIOS,Seguridad y control de acceso|Botiquín
+tipo_articulo,SILLA EJECUTIVA,Mobiliario|Silla
+tipo_articulo,MESA DE CENTRO TIPO NOGAL,Mobiliario|Mesa
+tipo_articulo,DIABLO DE CARGA DE 385 KGS. DE PLATAFORMA,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,SOPLADORA Y ASPIRADORA ELECTRICA,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,BASE PARA DECORAR PASTEL,Cocina y comedor|Utensilios de cocina
+tipo_articulo,RODILLO DE ALUMINIO DE 18 PULGADAS,Cocina y comedor|Utensilios de cocina
+tipo_articulo,MINIVAN,"Maquinaria, herramientas y vehículos|Vehículo"
+tipo_articulo,SILLA-BUTACAS,Mobiliario|Butaca
+tipo_articulo,MICROFONO,Equipo audiovisual|Audio
+tipo_articulo,BASCULA-ESPECTOMETRO DIGITAL,Laboratorio y taller|Báscula / balanza
+tipo_articulo,AUTOBUS FORD 1990,"Maquinaria, herramientas y vehículos|Vehículo"
+tipo_articulo,BOMBA INDUSTRIAL,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,HORNO,Cocina y comedor|Estufa / horno
+tipo_articulo,PINTARRONES,Mobiliario|Pizarrón
+tipo_articulo,COMPRESOR PARA REFRIGERACION,Cocina y comedor|Refrigeración
+tipo_articulo,RACK PARA EQUIPOS DE COMUNICACIÓN,Equipo de cómputo y comunicaciones|Equipo de red
+tipo_articulo,LECTOR ÓPTICO,Equipo de cómputo y comunicaciones|Componente de cómputo
+tipo_articulo,ANAQUEL,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,CARRO DE SERVICIO,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,FREGADERO,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,VENTILACIÓN COMERCIAL,Climatización y ventilación|Ventilación y calentadores
+tipo_articulo,PODADORA,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,RUTEADOR,Equipo de cómputo y comunicaciones|Equipo de red
+tipo_articulo,CONMUTADOR,Equipo de cómputo y comunicaciones|Equipo de red
+tipo_articulo,CONGELADOR,Cocina y comedor|Refrigeración
+tipo_articulo,LAVADORA,Otros bienes|Otro (especificar en la descripción)
+tipo_articulo,TERMINAL FACIAL,Seguridad y control de acceso|Control de acceso
+tipo_articulo,CÁMARAS DE VIGILANCIA-PTZ,Seguridad y control de acceso|Cámara de vigilancia
+tipo_articulo,PODIUM,Otros bienes|Otro (especificar en la descripción)
+tipo_articulo,TANQUE HIDRONEUMÁTICO,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,LICUADORA,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,micro/refri/ptagarrafon/cafetera/escritorio,Otros bienes|Otro (especificar en la descripción)
+tipo_articulo,IMPRESORA DE INYECCION DE TINTA,Equipo de cómputo y comunicaciones|Impresora
+tipo_articulo,EQUIPO DE FISICA COMPLE.,Laboratorio y taller|Equipo de laboratorio
+tipo_articulo,COMPUTADORA PENTIUN MCA.OLIVETI,Equipo de cómputo y comunicaciones|Computadora
+tipo_articulo,GABINETE CON ENTREPAÑOS Y PUERTA,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,DEPOSITO PARA HIELO,Otros bienes|Otro (especificar en la descripción)
+tipo_articulo,MESA DE LABORATORIO CON AGUA Y ENERGIA ELECTRICA,Mobiliario|Mesa
+tipo_articulo,CREDENZA DONACION DE MIGRACION,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,COMPUTADORAS DE ESCRITORIO,Equipo de cómputo y comunicaciones|Computadora
+tipo_articulo,MESA DE LAVADO CON DOS TARJAS,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,CAFETERA EXPRESS,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,AULAS METALICAS,Otros bienes|Otro (especificar en la descripción)
+tipo_articulo,CALENTADORES DE AGUA,Climatización y ventilación|Ventilación y calentadores
+tipo_articulo,ESCRITORIO TIPO EJECUTIVO CON DOS PEDESTALES CUBIERTA DE FORMAICA,Mobiliario|Escritorio
+tipo_articulo,NICHO DE MADERA PARA BANDERA. COLOR NOGAL 2 CAJONES Y PUERTA DE CRISTAL,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,LIBRERO DE DOS ENTREPAÑOS METALICO. CON PUERTAS DE CRISTAL,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,CAJA FUERTE CON DOS ENTREPAÑOS Y GABETA,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,EXTINGUIDOR  TIPO B,Seguridad y control de acceso|Extinguidor
+tipo_articulo,PUERTA METALICA PARA CAMARA DE REFRIGERACION,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,CARRO DE ACERO INOXIDABLE,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,RACK PARA PANADERIA 60*50*30 ESQUINERO,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,BARRA PARA SERVICIO DE MESERO CON BAÑO MARIA Y MESA FRIA,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,ALACENA ALTAPARA VINO. ACERO INOXIDABLE 5 COMPARTIMENTOS 4 PUERTAS CRISTAL,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,ALACENA ALTA CON COPEROESTRUCTURA DE MADERA,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,GABINETE AERODINAMICOC/4 ENTREPAÑOS 50*90*185,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,MESA PLANA PARA MAESTRO ESTR. METALICA . CUBIERTA DE FORMAICA,Mobiliario|Mesa
+tipo_articulo,SILLON SEMI  EJECUTIVO ESTRUCTURA METALICA,Mobiliario|Sillón
+tipo_articulo,MESA PLANA  ESTRUCTURA METALICA 1.20*75,Mobiliario|Mesa
+tipo_articulo,PANTALLA ELECTRICA COLGANTE,Equipo audiovisual|Pantalla de proyección
+tipo_articulo,MOSTRADOR DE MADERA CON 6 PUERTAS,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,GABINETE AERODINAMICO DOS PUERTAS,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,GABINETE DE DOS PUESTRAS C/5 ENTREPAÑOS MEDIDAS  45*90*80,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,BANCA METALICA,Mobiliario|Banco
+tipo_articulo,BANCA METALICA MOD FAR MARCA GARIBO,Mobiliario|Banco
+tipo_articulo,MESA DE ACERO PARA LOZA LIMPIA 2.90*70*90,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,BASCULA CHANTILLON 15 KILOS.,Laboratorio y taller|Báscula / balanza
+tipo_articulo,ANAQUEL PARA OLLAS.ESTRUCTURA DE TUBO. 1*60*1.80,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,BATIDORA CAPCIDAD 20 LTS. TAZON DE ACERO INOX. E VELOCIDADES,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,FREGADERO PARA LAVADO DE OLLAS. 3.70*.70*.90  CON 2 TARJAS  DE 60*50*30 . ACERO INOXIDABLE,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,CARRO DE SERVICIO DE ACERO INOXIDABLE,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,BATIDORA DE TRES VELOCIDADES CON VASO. MARCA KITCHEN MOD K4,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,DIABLOS TIPO BODEGUERO,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,GABINETE METALICO UNIVERSAL C/PUERTAS DE ACERO ESMALTADO,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,ESCRITORIO METALICO SECRETARIAL  CUBIERTA DE PLASTICO 5 CAJONES,Mobiliario|Escritorio
+tipo_articulo,MESA DE MADERA PARA JUNTAS,Mobiliario|Mesa
+tipo_articulo,ESCRITORIO SEMI EJECUTIVODE MADERA 2 CAJONES,Mobiliario|Escritorio
+tipo_articulo,EQUIPO DE SONIDO APLIFICADOR,Equipo audiovisual|Audio
+tipo_articulo,LIBRERO VERTICAL COMPRIMIDO,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,SILLON SEMI  EJECUTIVO,Mobiliario|Sillón
+tipo_articulo,ANTENA DE MALLA DE ALUMINIO,Equipo de cómputo y comunicaciones|Equipo de red
+tipo_articulo,BLOQUE AMPLIFICADOR DE BAJO RUIDO (COLOCADO EN LA ANTENA),Equipo de cómputo y comunicaciones|Equipo de red
+tipo_articulo,ALIMENTADOR POLAROTOR  S.A. 208108,Equipo de cómputo y comunicaciones|Equipo de red
+tipo_articulo,UNIDAD DE AIRE ACONDICIONADO TIPO VENTANA REALVEN CAP.30500 BTU/HR. CON MOTOR VENTILADOR,Climatización y ventilación|Aire acondicionado
+tipo_articulo,MUEBLE EXHIBIDOR PORTAFOLLETOS DE PIE Y DE DOS VISTAS,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,"TELEVISOR DE COLOR DE 31""",Equipo audiovisual|Televisión
+tipo_articulo,UNIDADES DE VOLTAJE C/REGULADOR ELECTRICO,Equipo de cómputo y comunicaciones|Regulador de voltaje
+tipo_articulo,INCUBADORA MEDIANA,Laboratorio y taller|Equipo de laboratorio
+tipo_articulo,HORNO PARA LABORATORIO,Laboratorio y taller|Equipo de laboratorio
+tipo_articulo,SILLA PARA COMPUTADORA ASIENTO DE TELA,Mobiliario|Silla
+tipo_articulo,CAJA REGISTRADORA,Otros bienes|Otro (especificar en la descripción)
+tipo_articulo,GABINETE UNIVERSAL DE 4 ENTREP,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,HORNO DE MICROHONDAS,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,SILLA SECRETARIAL DE TELA,Mobiliario|Silla
+tipo_articulo,MUEBLE PARA LAB. DE IDIOMAS,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,ESCANNER,Equipo de cómputo y comunicaciones|Escáner
+tipo_articulo,AMPLIFICADOR,Equipo audiovisual|Audio
+tipo_articulo,FRIGOBAR COLOR NEGRO MARCA MAGYC CHIEF,Cocina y comedor|Refrigeración
+tipo_articulo,ESCRITORIO MODELO A MADERA COMPRIMIDA 1 CAJON,Mobiliario|Escritorio
+tipo_articulo,ESCRITORIO EJECUTIVO EN MELAMINA NEGRA,Mobiliario|Escritorio
+tipo_articulo,CREDENZA EN MELAMINA NEGRA,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,LIBRERO DE MADERA,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,CAMARA DIGITAL,Otros bienes|Otro (especificar en la descripción)
+tipo_articulo,CARRO TRANSPORTADOR DE LIBROS,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,EXPRIMIDOR ELECTRICO,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,"SET DE 120 PLATOS DEL  NO. 5   71/2""",Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 120 PLATOS DEL NO. 7 9""",Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 20 VASOS HIGH BALL   11.8 OZ,Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 5 PZAS  BOWLS S/S 3/4 OTS UPDATE,Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE  8 ESPATULAS SOLIDA (MUNDIAL),Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 8 ESPATULA PERFORADA,Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 8 ESPATULAS P/PIE UPDATE,Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 8 RODILLOS DE MADERA 15"" UPDATE",Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 8 RAYADOR UPDATE,Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 8 BOWL S/S 3 QTS UPDATE,Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 8 PZAS COLADOR SENCILLO 6"" UPDATE",Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 5 BOWL S/S 1 1/2"" QTS UPDATE",Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 5 MARTILLOS PARA CARNE M/M UPDATE,Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 5 COLADORES CHINO 8""",Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 5 CUCHARA SOLIDA 13"" HD S/S UPDATE",Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 5 CUCHARAS PERFORADAS  15"" S/S",Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 5 CUCHARONES S/S 6 OZ,Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 5 CUCHARONES S/S 8 OZ UPDATE,Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 2 ABRELATAS · 1,Cocina y comedor|Utensilios de cocina
+tipo_articulo,5 SET DE  TAZAS MEDIDORAS UPDATE,Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 5 CHAROLAS PORTCUBIERTO,Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 8 TABLAS DE PLASTICO BLANCO 15 X 20 X 1/2""",Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 8 CACEROLAS DE ALUMINIO 10 QTS,Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET 8 CACEROLAS DE ALUMINIO 4 1/2 QTS,Cocina y comedor|Utensilios de cocina
+tipo_articulo,SET DE 8 RACK P/6 TABLAS  DE PLASTICO,Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 8 ESPUMADERA CUADRADA 6""",Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 8 BATIDORAS DE 10""",Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 8 PINZAS DE 12"" S/S EXTRA HD",Cocina y comedor|Utensilios de cocina
+tipo_articulo,LICUADORA  N/S F2690L-00173,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,LICUADORA 1/4 GAL 2 VEL V/P 908 N/S F2690L-00681,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,LICUADORA 1/4 GAL 2 VEL N/S F22690L-00199,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,LICUADORA 1/4 GAL 2 VEL N/S F2690L-00827,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,LICUADORA 1/4 GAL 2 VEL N/S F2690L-00726,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,LICUADORA 1/4 GAL 2 VEL N/S F2690L-00199,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,LICUADORA 1/4 GAL 2 VEL N/S F2690L-00173,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,LICUADORA 1/4 GAL 2 VEL N/S F2690L-00681,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,"SET DE 5 SARTENES ALUM 8"" UPDATE",Cocina y comedor|Utensilios de cocina
+tipo_articulo,"SET DE 5 SARTENES DE TEFLON DE 8"" UPDATE",Cocina y comedor|Utensilios de cocina
+tipo_articulo,SILLA GERENCIAL,Mobiliario|Silla
+tipo_articulo,ARCHIVERO VERTICAL 2 GAVETAS MAT: AGLOMERADO,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,CENTRO DE TRABAJO,Mobiliario|Escritorio
+tipo_articulo,"ESCRITORIO TIPO L COLOR GRIS, 2 CAJONES",Mobiliario|Escritorio
+tipo_articulo,SILLA SEMIEJECUTIVA CON LLANTAS,Mobiliario|Sillón
+tipo_articulo,ARCHIVERO METALICO 4,"Mobiliario|Archivero, librero y estante"
+tipo_articulo,MULTICONTACTO,Equipo de cómputo y comunicaciones|Componente de cómputo
+tipo_articulo,SILLA HIDRAUILICA,Mobiliario|Silla
+tipo_articulo,TV 40,Equipo audiovisual|Televisión
+tipo_articulo,TV 42,Equipo audiovisual|Televisión
+tipo_articulo,TV 50,Equipo audiovisual|Televisión
+tipo_articulo,TV 58,Equipo audiovisual|Televisión
+tipo_articulo,TV 32,Equipo audiovisual|Televisión
+tipo_articulo,SILLA DE TRABAJO,Mobiliario|Silla
+tipo_articulo,BATIDORA DE TRES VELOCIDADES,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,CARRO PASTELERO,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,HORNO DE MICROONDAS,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,TOSTADOR DE PAN,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,IMPRESORA LASER,Equipo de cómputo y comunicaciones|Impresora
+tipo_articulo,RELOJ CHECADOR,Seguridad y control de acceso|Control de acceso
+tipo_articulo,SIERRA CIRCULAR,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,CONGELADOR HORIZONTAL,Cocina y comedor|Refrigeración
+tipo_articulo,IMPRESORA DE MATRIZ  DE PUNTOS,Equipo de cómputo y comunicaciones|Impresora
+tipo_articulo,ESMERILADORA 4 1/2,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,ESCALERA DE EXTENSION,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,ROTOMARTILLO 1/2,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,CORTADORA DE METAL,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,BOMBA SUMERGIBLE,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,DESBROZADORA A GASOLINA,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,REDONDEL METALICO #12,Otros bienes|Otro (especificar en la descripción)
+tipo_articulo,"BASCULA PORCIONADORA HASTA 10KG, 1 GRAMO DE PRESICION, CALCULO DE PORCIONES, PESA GRAMOS LIBAS Y ONZAS, PLATO DE ACERO  INOX",Laboratorio y taller|Báscula / balanza
+tipo_articulo,BUDINERA 15 QT ALUMINIO,Cocina y comedor|Utensilios de cocina
+tipo_articulo,MOTOSIERRA ELECTRICA,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,CAFETERA S/S 110 TZ,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,ENGRAPADORA,Otros bienes|Otro (especificar en la descripción)
+tipo_articulo,AFILADOR DE CUCHILLOS MANUAL WINCO,Cocina y comedor|Utensilios de cocina
+tipo_articulo,CARPA ESTRUCTURA DE METAL 3 X 3 MTS.,Otros bienes|Otro (especificar en la descripción)
+tipo_articulo,TERMINAL DE CONTROL DE ACCESO FACIAL,Seguridad y control de acceso|Control de acceso
+tipo_articulo,1 ROUTER,Equipo de cómputo y comunicaciones|Equipo de red
+tipo_articulo,1 BOMBA SUMERGIBLE,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,LICUADORA DE 44 ONZAS,Cocina y comedor|Electrodoméstico de cocina
+tipo_articulo,CARRITO DE INTENDENCIA,Cocina y comedor|Mueble y equipo de cocina
+tipo_articulo,ACCESORIO TELEFONICO,Equipo de cómputo y comunicaciones|Teléfono
+tipo_articulo,EQUIPO FIJO DE RED Y COMPONENTES,Equipo de cómputo y comunicaciones|Equipo de red
+tipo_articulo,COMPRESOR DE 20 LITROS,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,DEZBROZAADORA ELECTRICA,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,ESCALERA DE TIJERA DOBLE TIPO LL,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,ESMERILADORA INDUSTRIAL,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,FUMIGADOR DE MOCHILA DE 15 LITROS,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,LIJADORA ROTO ORBITRAL INDUSTRIAL,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,MINISOLDADORA INVERSA,"Maquinaria, herramientas y vehículos|Herramienta y maquinaria"
+tipo_articulo,MESA CIRCULAR EN LAMINADO DE PLASTICO,Mobiliario|Mesa

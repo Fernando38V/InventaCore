@@ -1,0 +1,65 @@
+{% extends "base/layout_app.html" %}
+{% load static %}
+
+{% block title %}Corregir equivalencia · InventaCore{% endblock %}
+{% block nav_catalogos %}active{% endblock %}
+{% block page_title %}Corregir equivalencia{% endblock %}
+{% block page_subtitle %}Carga masiva: a qué valor equivale un texto del archivo{% endblock %}
+
+{% block app_content %}
+
+<a class="ic-back" href="{% url 'catalogos:equivalencias' %}">
+  <svg width="16" height="16"><use href="#icon-arrow-left"/></svg>
+  Volver a equivalencias
+</a>
+
+<form method="post" novalidate class="form-catalogo">
+  {% csrf_token %}
+
+  {% if errores.general %}
+  <div class="aviso aviso--rojo" role="alert"><span>{{ errores.general }}</span></div>
+  {% endif %}
+
+  <section class="form-card">
+    <h2 class="form-card__title">{{ registro.campo_nombre }}</h2>
+    <p class="codigo-fijo">Texto en el archivo: <strong>{{ registro.texto }}</strong></p>
+    <div class="campo-grid">
+      <div class="campo campo--completo">
+        <label class="campo__label" for="id_valor">Equivale a <span class="campo__req">*</span></label>
+        <select class="campo__control" name="valor" id="id_valor">
+          {% for o in opciones %}<option value="{{ o.valor }}" {% if o.valor == valor %}selected{% endif %}>{{ o.etiqueta }}</option>{% endfor %}
+        </select>
+        <p class="campo__ayuda">Cambia solo las cargas futuras: los artículos ya cargados no se modifican.</p>
+        {% if errores.valor %}<p class="campo__error">{{ errores.valor }}</p>{% endif %}
+      </div>
+      <div class="campo campo--completo">
+        <label class="campo__label d-flex align-items-center gap-2" for="id_activo">
+          <input type="checkbox" name="activo" id="id_activo" {% if activo %}checked{% endif %}> Activa
+        </label>
+        <p class="campo__ayuda">Inactiva: el sistema vuelve a preguntar por este texto en la siguiente carga.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-card">
+    <h2 class="form-card__title">Motivo del cambio</h2>
+    <div class="campo">
+      <label class="campo__label" for="id_motivo">Motivo <span class="campo__req">*</span></label>
+      <textarea class="campo__control" name="motivo" id="id_motivo" rows="2" maxlength="255"
+                placeholder="Describe brevemente por qué se hace esta corrección">{{ motivo }}</textarea>
+      <p class="campo__ayuda">Queda en la bitácora junto con el valor anterior y el nuevo.</p>
+      {% if errores.motivo %}<p class="campo__error">{{ errores.motivo }}</p>{% endif %}
+    </div>
+  </section>
+
+  <div class="form-acciones">
+    <a class="btn btn-outline-secondary" href="{% url 'catalogos:equivalencias' %}">Cancelar</a>
+    <button class="btn btn-primary" type="submit">Guardar cambios</button>
+  </div>
+</form>
+
+{% endblock app_content %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalogos.css' %}">
+{% endblock %}

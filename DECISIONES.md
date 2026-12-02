@@ -248,3 +248,24 @@ Decisión:
 - `check --deploy` deja 4 avisos, todos de HTTPS (HSTS, redirección, cookies seguras); se aceptan mientras no se decida HTTPS (PEND-028).
   Impacto: `api/api/settings.py`, `client/client/settings.py`, `api/movimientos/resguardos.py`, `.gitignore`, `requirements-prod.txt`; pruebas `api/api/test_settings_produccion.py`. Parches 01 y 02 preparados el 23/11/2026 en el chat de despliegue; este cierra lo que faltaba. Probado con MariaDB 10.11 y waitress en modo producción.
 
+
+## DEC-028 — Equivalencias en la carga masiva (inventario de la Contadora)
+
+Estado: CONFIRMADA (01/12/2026, Fernando; "AUT PARA BAJA" = Obsoleto lo acordó Fernando con la Contadora)
+Contexto: al pegar 306 activos del inventario real de la Contadora en la plantilla, las 306 filas salieron con error: el inventario usa otras categorías (las 12 partidas contables), escribe las ubicaciones de varias formas ("BODEGA CANCHAS", "OFICINA INFORMATICA"), los resguardantes en otro orden y con espacios dobles, "AUT PARA BAJA", y no trae descripción (y 1 021 enseres no traen color).
+Decisión:
+
+- Solo se carga con la plantilla del sistema (la Contadora copia y pega sus columnas). No se acepta su Excel original directamente.
+- Tabla nueva `equivalencia` (campo, texto, texto normalizado, valor, activo, usuario, fecha). Si un texto de Tipo de artículo, Ubicación, Resguardante o Estado operativo no coincide con el catálogo, se busca su equivalencia. Lo que siga sin reconocerse se pregunta en un paso nuevo, **Equivalencias**, antes de la vista previa: una vez por texto (no por fila), con hasta tres sugerencias; solo se deja elegida la sugerencia cuya escritura es muy parecida (≥ 0.86), para no tomar "Caja" por "CASETA". Lo confirmado se guarda y la siguiente carga ya lo reconoce. "Decidir después" no guarda nada y la fila queda con error.
+- Desde ese paso se puede crear una ubicación o un tipo de artículo nuevo (con su categoría), con el mismo serializador y la misma bitácora que Catálogos (motivo "Creado desde la carga masiva"). El personal **no** se crea desde la carga.
+- Las equivalencias se consultan y corrigen en Catálogos › Equivalencias (cambiar el valor o desactivarla, siempre con motivo y bitácora). No se borran. Cambiar una equivalencia no modifica artículos ya cargados.
+- La categoría sale del tipo: si la columna Categoría viene vacía o con un texto que no es del sistema (su "nombre de la cuenta"), se usa la del tipo, sin aviso. Si es una categoría del sistema distinta a la del tipo, sigue siendo error.
+- Si "Tipo de artículo" viene vacío, se usa el texto de "Descripción" para reconocer el tipo.
+- Descripción vacía (o "-") → se guarda el texto del tipo tal como vino. Color vacío → se guarda "Sin especificar" (aviso). Esto es solo en la carga masiva: el alta manual y la base siguen exigiendo color y descripción (DEC-011 no cambia).
+- Color: se unifica con la lista sugerida ("BLANCA" → "Blanco", "NEGRO-BEIGE" → "Negro / Beige"). Un color que no está en la lista se guarda como viene.
+- Resguardante: además del número de empleado, se reconoce el nombre completo en cualquier orden y sin importar espacios extra, si no hay dos empleados con el mismo nombre.
+- "AUT PARA BAJA" y "Autorizado para baja" → Obsoleto, desde la migración (en toda instalación).
+- Marcadores de vacío nuevos en marca, modelo y serie: "SS", "SM", "SN", "S/MOD", "SIN SERIE", "SIN MARCA", "SIN MODELO", "*".
+- Costo con más de dos decimales (331.4394, 884.0016 de Excel) → se redondea a centavos, con aviso.
+- Equivalencias iniciales: `catalogos/datos/equivalencias_iniciales.csv` (lo carga `cargar_catalogos_iniciales`; idempotente, nunca cambia una existente; el destino va por nombre). Salen del Excel de catálogos definitivos del 20/11 y de propuestas revisadas por Fernando.
+  Impacto: `api/catalogos/models.py` (Equivalencia), migración `catalogos/0008_equivalencia`, `catalogos/equivalencias.py`, `catalogos/serializers.py`, `catalogos/views.py`, `catalogos/urls.py`, `catalogos/management/commands/cargar_catalogos_iniciales.py`, `catalogos/datos/equivalencias_iniciales.csv`, `articulos/carga_masiva.py`, `articulos/views_carga.py`, `articulos/urls.py`, `auditoria/legible.py`; cliente `equipos/views_carga.py`, `equipos/urls.py`, plantillas de carga masiva, `catalogos/views_equivalencias.py`, `catalogos/urls.py`, `catalogos/views.py` (pestaña), `auditoria/views.py`; `InventaCore_db.sql`. Contrato v17. Pruebas `api/api/test_api_equivalencias.py` y `client/equipos/tests_equivalencias.py`. Es una ampliación del software; no cambia el alcance de la tesina.

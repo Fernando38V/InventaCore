@@ -1,4 +1,4 @@
-# Contrato de la API — Artículos, Movimientos, Resguardos, Dashboard, Reportes y Carga masiva y Bitácora y Foto del artículo (v16)
+# Contrato de la API — Artículos, Movimientos, Resguardos, Dashboard, Reportes y Carga masiva y Bitácora y Foto del artículo y Equivalencias (v17)
 
 Backend: `http://127.0.0.1:8000/api/`. Todas las peticiones (menos el login) llevan
 `Authorization: Token <token>`. El rol CONSULTA solo puede hacer GET; ADMIN puede todo.
@@ -26,6 +26,9 @@ Los ejemplos son respuestas reales del backend. Refleja DECISIONES.md al 03/11/2
 | GET | `/carga-masiva/plantilla/` | Plantilla .xlsx con listas desplegables (solo Administrador) |
 | POST | `/carga-masiva/validar/` | Sube el Excel y devuelve la vista previa; no guarda nada (solo Administrador) |
 | POST | `/carga-masiva/confirmar/` | Guarda solo las filas válidas (solo Administrador) |
+| POST | `/carga-masiva/equivalencias/` | Guarda las equivalencias del paso Equivalencias, todo o nada (solo Administrador, DEC-028) |
+| GET, POST, PATCH | `/equivalencias/` | Consultar, crear y corregir equivalencias; sin DELETE (solo Administrador, DEC-028) |
+| GET | `/equivalencias/opciones/?campo=` | Valores activos que se pueden elegir para un campo |
 | GET | `/bitacora/` | Bitácora de auditoría, paginada, más reciente primero (solo Administrador) |
 | GET | `/bitacora/<num>/` | Un registro de la bitácora (solo Administrador) |
 | GET | `/dashboard/` | Totales para el tablero (DEC-020) |
@@ -436,6 +439,34 @@ Reglas:
   que no aparece en los más recientes (lo garantiza el rechazo de duplicados).
 - Los desplegables (incluido el del tipo dependiente de la categoría) se probaron en LibreOffice; falta
   probarlos en Excel real.
+
+## Equivalencias de la carga masiva (DEC-028, v17)
+
+La vista previa (`POST /carga-masiva/validar/`) trae además:
+
+```json
+{"pendientes": [
+   {"campo": "ubicacion", "campo_nombre": "Ubicación", "texto": "BODEGA CANCHAS", "filas": 6,
+    "hojas": ["Activos", "Enseres"], "elegida": "UBI-029", "puede_crear": true,
+    "sugerencias": [{"valor": "UBI-029", "etiqueta": "UBI-029 · Bodega de canchas", "puntaje": 0.9}]}],
+ "opciones_equivalencias": {"ubicacion": [{"valor": "UBI-029", "etiqueta": "UBI-029 · Bodega de canchas"}],
+                            "categorias": [{"valor": "CAT-002", "etiqueta": "Mobiliario"}]}}
+```
+
+- `pendientes`: textos de `tipo_articulo`, `ubicacion`, `resguardante` o `estado_operativo` que no se reconocieron, una vez
+  cada uno, ordenados por campo y por filas. `elegida` es la sugerencia muy parecida (o `null`). `puede_crear`: ubicación
+  y tipo. `opciones_equivalencias` solo trae los campos que tienen pendientes (y `categorias` si hay tipos pendientes);
+  `{}` si no hay pendientes. El error de esas filas dice "… Indique su equivalencia o elija un valor de la lista."
+- Avisos nuevos por fila: `color` (vacío → "Sin especificar", o unificado con la lista) y `costo_adquisicion` (redondeado).
+  La categoría que no es del sistema y la descripción vacía ya no son error ni aviso.
+- `POST /carga-masiva/equivalencias/` (JSON): `{"equivalencias": [{"campo", "texto", "valor"} | {"campo", "texto",
+  "nuevo": {"nombre", "categoria"}}]}` → `201 {"guardadas": [{"campo", "texto", "valor", "num", "creado"}]}`.
+  Todo o nada: un valor inexistente o desactivado responde `400` sin guardar nada. Si el texto ya tenía equivalencia, se
+  actualiza (bitácora UPDATE). `nuevo` crea la ubicación o el tipo (si ya existe uno con ese nombre se usa ese).
+  Bitácora: módulo `equivalencias` (motivo "Carga masiva") y `ubicaciones`/`tipos_articulo` (motivo "Creado desde la carga masiva").
+- `/equivalencias/`: lista paginada con `num, campo, campo_nombre, texto, valor, valor_etiqueta, activo, fecha_registro,
+  usuario_nombre`; filtros `campo`, `q`, `activo`. `PATCH` solo `valor` y `activo`, con `motivo`. `campo` y `texto` no se
+  cambian. `valor` del resguardante es el `num` del personal como texto.
 
 ## Bitácora de auditoría — `GET /bitacora/` (RF-21, PEND-024)
 

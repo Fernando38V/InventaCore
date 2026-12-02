@@ -1,0 +1,91 @@
+<div class="carga-archivo">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+  <strong>{{ previa.archivo }}</strong>
+  <a href="{% url 'equipos:carga_masiva' %}">Subir otro archivo</a>
+</div>
+
+<section class="eqv-intro">
+  <h3 class="carga-card__title">El sistema no reconoce {{ total_pendientes }} texto{{ total_pendientes|pluralize }} de tu archivo</h3>
+  <p class="carga-card__texto">
+    Aparecen en {{ filas_pendientes }} fila{{ filas_pendientes|pluralize }} de {{ previa.total }}.
+    Indica a qué equivale cada uno: se pregunta <strong>una vez por texto</strong>, no por fila,
+    y el sistema lo recordará en las siguientes cargas.
+    Si el sistema encontró uno muy parecido, ya viene elegido: revísalo antes de guardar.
+  </p>
+  <p class="carga-card__texto carga-card__texto--nota">
+    Lo que dejes en <em>Decidir después</em> no se guarda y sus filas aparecerán con error en la vista previa.
+    Las ubicaciones y los tipos nuevos se crean en Catálogos al guardar. El personal no se crea aquí:
+    si falta alguien, dalo de alta en Personal y vuelve a revisar el archivo.
+  </p>
+</section>
+
+<form method="post" action="{% url 'equipos:equivalencias_carga' %}" id="formEquivalencias" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="total" value="{{ total_pendientes }}">
+
+  {% for g in grupos %}
+  <section class="eqv-grupo" data-campo="{{ g.campo }}">
+    <h3 class="carga-subtitulo">{{ g.nombre }} <span class="eqv-grupo__cuenta">{{ g.items|length }} texto{{ g.items|length|pluralize }}</span></h3>
+    <div class="carga-tabla-wrap">
+      <table class="carga-tabla eqv-tabla">
+        <thead>
+          <tr><th>Texto en tu archivo</th><th>Filas</th><th>Equivale a</th></tr>
+        </thead>
+        <tbody>
+          {% for p in g.items %}
+          <tr class="eqv-fila{% if p.elegida %} is-sugerida{% endif %}">
+            <td data-label="Texto en tu archivo">
+              <input type="hidden" name="campo_{{ p.i }}" value="{{ p.campo }}">
+              <input type="hidden" name="texto_{{ p.i }}" value="{{ p.texto }}">
+              <span class="eqv-texto">{{ p.texto }}</span>
+            </td>
+            <td data-label="Filas" class="eqv-filas">{{ p.filas }}<span class="eqv-hojas">{{ p.hojas|join:", " }}</span></td>
+            <td data-label="Equivale a">
+              <label class="visually-hidden" for="valor_{{ p.i }}">Equivalencia de "{{ p.texto }}"</label>
+              <select class="form-select form-select-sm eqv-select" name="valor_{{ p.i }}" id="valor_{{ p.i }}" data-i="{{ p.i }}">
+                <option value="">— Decidir después —</option>
+                {% if p.sugerencias %}
+                <optgroup label="Sugerencias">
+                  {% for s in p.sugerencias %}<option value="{{ s.valor }}"{% if s.valor == p.elegida %} selected{% endif %}>{{ s.etiqueta }}</option>{% endfor %}
+                </optgroup>
+                {% endif %}
+                {% if p.puede_crear %}
+                <optgroup label="Nuevo">
+                  <option value="{{ NUEVO }}"{% if p.elegida == NUEVO %} selected{% endif %}>＋ Crear {% if p.campo == 'ubicacion' %}ubicación{% else %}tipo de artículo{% endif %} nuevo…</option>
+                </optgroup>
+                {% endif %}
+                <optgroup label="Todos">
+                  {% for o in p.opciones %}<option value="{{ o.valor }}"{% if o.valor == p.elegida %} selected{% endif %}>{{ o.etiqueta }}</option>{% endfor %}
+                </optgroup>
+              </select>
+              {% if p.elegida and p.elegida != NUEVO %}<span class="eqv-sugerida">Sugerido por parecido: revísalo</span>{% endif %}
+              {% if p.puede_crear %}
+              <div class="eqv-nuevo" id="nuevo_{{ p.i }}"{% if p.elegida != NUEVO %} hidden{% endif %}>
+                <label class="form-label" for="nombre_{{ p.i }}">Nombre {% if p.campo == 'ubicacion' %}de la ubicación{% else %}del tipo{% endif %}</label>
+                <input class="form-control form-control-sm" type="text" maxlength="100" name="nombre_{{ p.i }}" id="nombre_{{ p.i }}" value="{{ p.nuevo_nombre }}">
+                {% if p.campo == 'tipo_articulo' %}
+                <label class="form-label" for="categoria_{{ p.i }}">Categoría</label>
+                <select class="form-select form-select-sm" name="categoria_{{ p.i }}" id="categoria_{{ p.i }}">
+                  <option value="">Elige la categoría</option>
+                  {% for c in categorias %}<option value="{{ c.valor }}"{% if c.valor == p.nuevo_categoria %} selected{% endif %}>{{ c.etiqueta }}</option>{% endfor %}
+                </select>
+                {% endif %}
+              </div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+
+  <div class="carga-acciones eqv-acciones">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'equipos:revisar_carga' %}?ver=previa">Omitir y ver vista previa</a>
+    <button class="btn btn-primary btn-sm" type="submit" id="btnGuardarEquivalencias">
+      <span class="spinner-border spinner-border-sm me-1 d-none" id="spinEquivalencias" aria-hidden="true"></span>
+      Guardar y ver vista previa
+    </button>
+  </div>
+</form>

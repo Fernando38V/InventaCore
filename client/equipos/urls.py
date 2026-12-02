@@ -20,4 +20,6 @@ urlpatterns = [
     path('carga-masiva/', views_carga.carga_masiva, name='carga_masiva'),
     path('carga-masiva/plantilla/', views_carga.plantilla_carga, name='plantilla_carga'),
     path('carga-masiva/confirmar/', views_carga.confirmar_carga, name='confirmar_carga'),
+    path('carga-masiva/revisar/', views_carga.revisar_carga, name='revisar_carga'),
+    path('carga-masiva/equivalencias/', views_carga.equivalencias_carga, name='equivalencias_carga'),
 ]

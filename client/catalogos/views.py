@@ -155,6 +155,9 @@ def lista(request, catalogo):
     if cfg['ns'] == 'catalogos':
         pestanas = [{'titulo': c['titulo'], 'url': _url(c, 'lista'),
                      'activa': c is cfg} for c in CATALOGOS.values()]
+        if es_admin(request):
+            pestanas.append({'titulo': 'Equivalencias', 'url': reverse('catalogos:equivalencias'),
+                             'activa': False})
 
     contexto = {
         'cfg': cfg,

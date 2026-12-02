@@ -191,7 +191,7 @@ class ValidarTests(CargaBase):
             fila(),
             fila(identificador='M-002', num_serie='SN-002', ubicacion='UBI-NO-EXISTE'),
             fila(identificador=None, num_serie='SN-003'),                  # Activo sin marbete
-            fila(identificador='M-004', num_serie='SN-004', color=None),   # falta color
+            fila(identificador='M-004', num_serie='SN-004', fecha_adquisicion='31/02/2024'),
         ])
         self.assertEqual(r.status_code, 200, r.data)
         self.assertEqual((r.data['total'], r.data['validas'], r.data['con_error']), (4, 1, 3))
@@ -199,7 +199,7 @@ class ValidarTests(CargaBase):
         self.assertEqual([f['fila'] for f in r.data['filas']], [2, 3, 4, 5])
         self.assertIn('No se reconoce la ubicación', r.data['filas'][1]['errores']['ubicacion'])
         self.assertEqual(r.data['filas'][2]['errores'], {'identificador': 'Los activos llevan marbete oficial.'})
-        self.assertEqual(r.data['filas'][3]['errores'], {'color': 'Este dato es obligatorio.'})
+        self.assertEqual(list(r.data['filas'][3]['errores']), ['fecha_adquisicion'])
         self.assertEqual(r.data['columnas']['donado'], '¿Donado?')
         self.assertEqual(r.data['columnas']['identificador'], 'Marbete o folio')
         self.assertEqual(len(r.data['hash']), 64)
@@ -233,15 +233,17 @@ class ValidarTests(CargaBase):
             fila(categoria='MUEBLES', tipo_articulo='Laptop'),                       # existe, en otra categoría
             fila(identificador='M-2', num_serie='S2', categoria='MUEBLES', tipo_articulo='Silla'),
             fila(identificador='M-3', num_serie='S3', tipo_articulo='Inventado'),    # no existe
-            fila(identificador='M-4', num_serie='S4', categoria='NO EXISTE'),
-            fila(identificador='M-5', num_serie='S5', categoria=None, tipo_articulo=None),
+            fila(identificador='M-4', num_serie='S4', categoria='NO EXISTE'),        # sale del tipo
+            fila(identificador='M-5', num_serie='S5', categoria=None, tipo_articulo=None,
+                 descripcion=None),
         ])
-        self.assertEqual([f['estado'] for f in r.data['filas']], ['error', 'valida', 'error', 'error', 'error'])
+        self.assertEqual([f['estado'] for f in r.data['filas']], ['error', 'valida', 'error', 'valida', 'error'])
         self.assertEqual(r.data['filas'][0]['errores'],
                          {'tipo_articulo': 'El tipo "Laptop" no pertenece a la categoría "MUEBLES".'})
         self.assertIn('No se reconoce el tipo de artículo "Inventado"', r.data['filas'][2]['errores']['tipo_articulo'])
-        self.assertIn('No se reconoce la categoría', r.data['filas'][3]['errores']['categoria'])
-        self.assertEqual(set(r.data['filas'][4]['errores']), {'categoria', 'tipo_articulo'})
+        # DEC-028: una categoría que no es del sistema no detiene la fila: se toma la del tipo.
+        self.assertNotIn('categoria', r.data['filas'][3]['errores'])
+        self.assertEqual(set(r.data['filas'][4]['errores']), {'tipo_articulo'})
 
     def test_el_mismo_nombre_de_tipo_en_dos_categorias(self):
         Categoria.objects.create(codigo='CAT-002', nombre='MUEBLES')
@@ -291,9 +293,12 @@ class ValidarTests(CargaBase):
         self.assertIn('hoja "Comodatos"', r.data['archivo'])
         self.assertIn('¿Donado?', r.data['archivo'])
 
-    def test_resguardante_por_numero_de_empleado_no_por_nombre(self):
-        r = self.validar([fila(resguardante='Admin Prueba')])
-        self.assertIn('No se reconoce al resguardante', r.data['filas'][0]['errores']['resguardante'])
+    def test_resguardante_por_numero_de_empleado_o_por_nombre_en_cualquier_orden(self):
+        # DEC-028: "PRUEBA  ADMIN" (otro orden, espacios dobles) es Admin Prueba.
+        r = self.validar([fila(resguardante='PRUEBA  ADMIN'), fila(identificador='M-2', num_serie='S2',
+                                                                   resguardante='Admin Otro')])
+        self.assertEqual(r.data['filas'][0]['estado'], 'valida', r.data['filas'][0]['errores'])
+        self.assertIn('No se reconoce al resguardante', r.data['filas'][1]['errores']['resguardante'])
 
     def test_fechas_y_costos_en_varios_formatos(self):
         r = self.validar([
@@ -364,7 +369,7 @@ class ValidarTests(CargaBase):
         r = self.validar([fila(), fila(hoja='Comodatos', identificador=None, num_serie='S2'),
                           fila(hoja='Enseres', identificador=None, num_serie='S3'),
                           fila(hoja='Enseres', identificador='ENS-9', num_serie='S4'),
-                          fila(hoja='Enseres', identificador=None, num_serie='S5', color=None)])  # con error
+                          fila(hoja='Enseres', identificador=None, num_serie='S5', ubicacion='NO EXISTE')])  # con error
         self.assertEqual(r.data['folios_nuevos'], 2)
         self.assertEqual([f['folio_nuevo'] for f in r.data['filas']], [False, True, True, False, False])
 
@@ -518,7 +523,7 @@ class ConfirmarTests(CargaBase):
         self.assertEqual(Movimiento.objects.count(), 4)
 
     def test_bitacora_de_cada_articulo_y_del_lote(self):
-        contenido = libro([fila(), fila(identificador='M-002', num_serie='S2', color=None)])
+        contenido = libro([fila(), fila(identificador='M-002', num_serie='S2', ubicacion='NO EXISTE')])
         r = self.confirmar(contenido)
         lote = Bitacora.objects.get(modulo='carga_masiva')
         self.assertEqual(lote.usuario, self.admin)
@@ -577,7 +582,7 @@ class ConfirmarTests(CargaBase):
         self.assertIsNone(self.subir(libro([fila()])).data['ya_cargado'])
 
     def test_sin_filas_validas_no_se_guarda_nada(self):
-        r = self.confirmar(libro([fila(color=None)]))
+        r = self.confirmar(libro([fila(ubicacion='NO EXISTE')]))
         self.assertEqual(r.status_code, 400)
         self.assertEqual(Bitacora.objects.filter(modulo='carga_masiva').count(), 0)
 

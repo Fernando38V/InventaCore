@@ -15,8 +15,9 @@
 
 <ol class="carga-pasos" aria-label="Pasos de la carga masiva">
   <li class="{% if paso == 'subir' %}is-actual{% else %}is-hecho{% endif %}"><span>1</span>Plantilla y archivo</li>
-  <li class="{% if paso == 'previa' %}is-actual{% elif paso == 'resultado' %}is-hecho{% endif %}"><span>2</span>Vista previa</li>
-  <li class="{% if paso == 'resultado' %}is-actual{% endif %}"><span>3</span>Resultado</li>
+  <li class="{% if paso == 'equivalencias' %}is-actual{% elif paso == 'previa' or paso == 'resultado' %}is-hecho{% endif %}"><span>2</span>Equivalencias</li>
+  <li class="{% if paso == 'previa' %}is-actual{% elif paso == 'resultado' %}is-hecho{% endif %}"><span>3</span>Vista previa</li>
+  <li class="{% if paso == 'resultado' %}is-actual{% endif %}"><span>4</span>Resultado</li>
 </ol>
 
 {% include "base/_avisos.html" %}
@@ -39,7 +40,8 @@
     </p>
     <ul class="carga-reglas">
       <li>Una hoja por origen: <strong>Activos</strong>, <strong>Comodatos</strong> y <strong>Enseres</strong>.</li>
-      <li>Obligatorios: categoría, tipo, color, descripción, ubicación y resguardante. En Activos, también el marbete.</li>
+      <li>Obligatorios: tipo de artículo, ubicación y resguardante. En Activos, también el marbete.</li>
+      <li>Puedes pegar los datos de tu inventario tal como los tienes: lo que el sistema no reconozca te lo preguntará una vez y lo recordará.</li>
       <li>Comodatos y Enseres sin folio: el sistema les asigna uno.</li>
       <li>Marbete, folio o serie que ya existan se rechazan como duplicados.</li>
       <li>Hasta 2000 filas y 5 MB por archivo. Carga primero el inventario más reciente.</li>
@@ -48,6 +50,7 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
       Descargar plantilla (.xlsx)
     </a>
+    <a class="carga-link-eqv" href="{% url 'catalogos:equivalencias' %}">Ver equivalencias guardadas</a>
   </section>
 
   <section class="carga-card">
@@ -70,6 +73,9 @@
     </form>
   </section>
 </div>
+
+{% elif paso == 'equivalencias' %}
+{% include "equipos/_equivalencias_carga.html" %}
 
 {% elif paso == 'previa' %}
 
@@ -116,6 +122,14 @@
     {% endfor %}
   </div>
 </div>
+
+{% if total_pendientes %}
+<div class="aviso aviso--ambar" role="status">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+  <span>Quedan {{ total_pendientes }} texto{{ total_pendientes|pluralize }} sin equivalencia; sus filas no se cargarán.
+    <a href="{% url 'equipos:revisar_carga' %}">Indicar equivalencias</a></span>
+</div>
+{% endif %}
 
 {% if previa.con_error and previa.validas and not previa.ya_cargado %}
 <p class="carga-nota">
@@ -272,6 +286,23 @@
 {{ block.super }}
 <script>
 (function () {
+  var formEqv = document.getElementById('formEquivalencias');
+  if (formEqv) {
+    var mostrar = function (sel) {
+      var caja = document.getElementById('nuevo_' + sel.dataset.i);
+      if (caja) { caja.hidden = sel.value !== '__nuevo__'; }
+      var fila = sel.closest('.eqv-fila');
+      var aviso = fila.querySelector('.eqv-sugerida');
+      if (aviso) { aviso.hidden = true; fila.classList.remove('is-sugerida'); }
+    };
+    formEqv.querySelectorAll('.eqv-select').forEach(function (sel) {
+      sel.addEventListener('change', function () { mostrar(sel); });
+    });
+    formEqv.addEventListener('submit', function () {
+      document.getElementById('btnGuardarEquivalencias').disabled = true;
+      document.getElementById('spinEquivalencias').classList.remove('d-none');
+    });
+  }
   var input = document.getElementById('archivo');
   if (input) {
     var drop = document.getElementById('cargaDrop');
@@ -341,6 +372,23 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/catalogos.css' %}">
 <style>
+
+  .eqv-intro { max-width: 900px; margin-bottom: 6px; }
+  .eqv-grupo__cuenta { margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--ic-muted); }
+  .eqv-tabla td { vertical-align: top; }
+  .eqv-tabla th:nth-child(1), .eqv-tabla td:nth-child(1) { width: 38%; }
+  .eqv-tabla th:nth-child(2), .eqv-tabla td:nth-child(2) { width: 12%; }
+  .eqv-texto { font-weight: 600; color: var(--ic-ink); word-break: break-word; }
+  .eqv-filas { font-variant-numeric: tabular-nums; }
+  .eqv-hojas { display: block; font-size: 11.5px; color: var(--ic-muted); }
+  .eqv-select { max-width: 460px; }
+  .eqv-fila.is-sugerida .eqv-select { border-color: #FEC84B; background-color: #FFFCF5; }
+  .eqv-sugerida { display: block; margin-top: 4px; font-size: 11.5px; color: #B54708; }
+  .eqv-nuevo { display: grid; gap: 4px; max-width: 460px; margin-top: 8px; padding: 10px 12px;
+    background: var(--ic-primary-soft); border: 1px solid var(--ic-border); border-radius: 8px; }
+  .eqv-nuevo .form-label { margin: 2px 0 0; font-size: 12px; font-weight: 600; }
+  .eqv-acciones { justify-content: flex-end; gap: 10px; }
+  .carga-link-eqv { display: inline-block; margin-left: 12px; font-size: 12.5px; font-weight: 600; color: var(--ic-primary); }
   .ic-back {
     display: inline-flex; align-items: center; gap: 7px;
     margin-bottom: 16px; padding: 7px 13px 7px 11px;

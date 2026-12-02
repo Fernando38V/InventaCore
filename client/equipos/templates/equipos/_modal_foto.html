@@ -1,4 +1,3 @@
-{# Agregar o cambiar la foto del artículo (PEND-027). Solo Administrador. #}
 <div class="modal fade" id="modalFoto" tabindex="-1" aria-labelledby="modalFotoLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
@@ -34,7 +33,7 @@
 
 <script>
 (function () {
-  var MAX_LADO = 1600, CALIDAD = 0.85;     // la API la deja en 1200 px; así sube liviana
+  var MAX_LADO = 1600, CALIDAD = 0.85;
   var form = document.getElementById('formFoto');
   var entrada = document.getElementById('fotoArchivo');
   var vista = document.getElementById('fotoVista');
@@ -46,8 +45,6 @@
 
   function peso(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
 
-  // Reduce y re-codifica a JPEG en el navegador. Si no se puede (formato que el
-  // navegador no abre), se envía el original y la API decide.
   async function reducir(archivo) {
     try {
       var bmp = await createImageBitmap(archivo, { imageOrientation: 'from-image' });

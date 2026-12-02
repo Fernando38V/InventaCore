@@ -20,7 +20,7 @@ from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from client.api import ApiError, SesionVencida, descargar, enviar_archivo
+from client.api import ApiError, SesionVencida, descargar, enviar_archivo, llamar
 from client.utils import errores_api, es_admin
 
 SESION = 'carga_masiva'
@@ -160,6 +160,70 @@ def _sin_folio(filas):
             and not (f.get('datos') or {}).get('identificador')]
 
 
+NUEVO = '__nuevo__'
+
+
+def _pendientes(previa, elegidas=None):
+    """Textos sin reconocer agrupados por campo, con las opciones de cada uno
+    (DEC-028). `elegidas`: lo que el usuario ya había elegido (si hubo error)."""
+    opciones = previa.get('opciones_equivalencias') or {}
+    elegidas = elegidas or {}
+    grupos = []
+    for i, p in enumerate(previa.get('pendientes') or []):
+        sugeridas = {s['valor'] for s in p.get('sugerencias') or []}
+        anterior = elegidas.get(p['campo'], {}).get(p['texto'], {})
+        item = dict(p, i=i,
+                    elegida=anterior.get('valor', p.get('elegida') or ''),
+                    nuevo_nombre=anterior.get('nombre', p['texto'].strip().capitalize()),
+                    nuevo_categoria=anterior.get('categoria', ''),
+                    opciones=[o for o in opciones.get(p['campo'], []) if o['valor'] not in sugeridas])
+        if grupos and grupos[-1]['campo'] == p['campo']:
+            grupos[-1]['items'].append(item)
+            grupos[-1]['filas'] += p['filas']
+        else:
+            grupos.append({'campo': p['campo'], 'nombre': p['campo_nombre'], 'items': [item],
+                           'filas': p['filas']})
+    return grupos
+
+
+def _mostrar(request, nombre, contenido, previa, ver_previa=False, elegidas=None):
+    """Guarda la copia del archivo y muestra el paso Equivalencias (si hay textos
+    sin reconocer y no se pidió ver la vista previa) o la vista previa."""
+    crudas = previa.get('filas') or []
+    sin_folio = _sin_folio(crudas)
+    _guardar(request, nombre, contenido, previa['hash'], sin_folio)
+    pendientes = previa.get('pendientes') or []
+    if pendientes and not ver_previa:
+        grupos = _pendientes(previa, elegidas)
+        return render(request, 'equipos/carga_masiva.html', {
+            'paso': 'equivalencias', 'previa': previa, 'grupos': grupos,
+            'total_pendientes': len(pendientes),
+            'filas_pendientes': sum(1 for f in crudas if any(
+                'Indique su equivalencia' in str(m) for m in (f.get('errores') or {}).values())),
+            'categorias': (previa.get('opciones_equivalencias') or {}).get('categorias', []),
+            'NUEVO': NUEVO,
+        })
+    filas = _filas(crudas, previa.get('columnas') or {})
+    return render(request, 'equipos/carga_masiva.html', {
+        'paso': 'previa', 'previa': previa, 'filas': filas,
+        'folios_nuevos': len(sin_folio),
+        'con_avisos': sum(1 for f in filas if f['avisos']),
+        'puede_confirmar': previa['validas'] > 0 and not previa.get('ya_cargado'),
+        'total_pendientes': len(pendientes),
+    })
+
+
+def _revalidar(request):
+    """(nombre, contenido, vista previa) del archivo guardado, o None si ya no está."""
+    guardado = _recuperar(request)
+    if guardado is None:
+        return None
+    nombre, contenido, _, _ = guardado
+    previa = enviar_archivo(request, 'carga-masiva/validar/', nombre, contenido)
+    previa['archivo'] = previa.get('archivo') or nombre
+    return nombre, contenido, previa
+
+
 # --- vistas --------------------------------------------------------------
 
 def carga_masiva(request):
@@ -185,16 +249,7 @@ def carga_masiva(request):
             except ApiError as e:
                 error = _mensaje(e)
             else:
-                crudas = previa.get('filas') or []
-                sin_folio = _sin_folio(crudas)
-                _guardar(request, archivo.name, contenido, previa['hash'], sin_folio)
-                filas = _filas(crudas, previa.get('columnas') or {})
-                return render(request, 'equipos/carga_masiva.html', {
-                    'paso': 'previa', 'previa': previa, 'filas': filas,
-                    'folios_nuevos': len(sin_folio),
-                    'con_avisos': sum(1 for f in filas if f['avisos']),
-                    'puede_confirmar': previa['validas'] > 0 and not previa.get('ya_cargado'),
-                })
+                return _mostrar(request, archivo.name, contenido, previa)
 
     return render(request, 'equipos/carga_masiva.html', {'paso': 'subir', 'error': error})
 
@@ -253,3 +308,84 @@ def confirmar_carga(request):
         'paso': 'resultado', 'resultado': resultado, 'rechazadas': rechazadas,
         'articulos': articulos, 'folios_asignados': [a for a in articulos if a['folio_nuevo']],
     })
+
+
+def revisar_carga(request):
+    """Vuelve a revisar el archivo guardado. ?ver=previa salta el paso Equivalencias."""
+    if not es_admin(request):
+        return _sin_permiso(request)
+    try:
+        revisado = _revalidar(request)
+    except SesionVencida:
+        raise
+    except ApiError as e:
+        messages.error(request, _mensaje(e))
+        return redirect('equipos:carga_masiva')
+    if revisado is None:
+        messages.warning(request, 'La vista previa ya no está disponible. Sube el archivo de nuevo.')
+        return redirect('equipos:carga_masiva')
+    return _mostrar(request, *revisado, ver_previa=request.GET.get('ver') == 'previa')
+
+
+@require_POST
+def equivalencias_carga(request):
+    """Guarda las equivalencias elegidas en el paso Equivalencias (DEC-028) y
+    vuelve a revisar el archivo con ellas."""
+    if not es_admin(request):
+        return _sin_permiso(request)
+    entradas, elegidas, faltan = [], {}, []
+    for i in range(int(request.POST.get('total') or 0)):
+        campo = request.POST.get('campo_%d' % i, '')
+        texto = request.POST.get('texto_%d' % i, '')
+        valor = request.POST.get('valor_%d' % i, '').strip()
+        nombre = request.POST.get('nombre_%d' % i, '').strip()
+        categoria = request.POST.get('categoria_%d' % i, '').strip()
+        elegidas.setdefault(campo, {})[texto] = {'valor': valor, 'nombre': nombre,
+                                                 'categoria': categoria}
+        if not valor or not campo or not texto:
+            continue                       # "Decidir después"
+        if valor == NUEVO:
+            if not nombre or (campo == 'tipo_articulo' and not categoria):
+                faltan.append(texto)
+                continue
+            nuevo = {'nombre': nombre}
+            if campo == 'tipo_articulo':
+                nuevo['categoria'] = categoria
+            entradas.append({'campo': campo, 'texto': texto, 'nuevo': nuevo})
+        else:
+            entradas.append({'campo': campo, 'texto': texto, 'valor': valor})
+    error = None
+    if faltan:
+        error = ('Para crear uno nuevo escribe su nombre (y, en tipos de artículo, elige la '
+                 'categoría): ' + ', '.join('"%s"' % t for t in faltan) + '.')
+    elif entradas:
+        try:
+            respuesta = llamar(request, 'POST', 'carga-masiva/equivalencias/',
+                               {'equivalencias': entradas})
+        except SesionVencida:
+            raise
+        except ApiError as e:
+            error = errores_api(e)[1] or 'No se pudieron guardar las equivalencias.'
+        else:
+            guardadas = respuesta.get('guardadas') or []
+            creadas = sum(1 for g in guardadas if g.get('creado'))
+            texto = 'Se guardaron %d equivalencia%s.' % (len(guardadas), '' if len(guardadas) == 1 else 's')
+            if creadas:
+                texto += (' Se creó 1 registro nuevo en los catálogos.' if creadas == 1 else
+                          ' Se crearon %d registros nuevos en los catálogos.' % creadas)
+            messages.success(request, texto + ' El sistema las recordará en las siguientes cargas.')
+    try:
+        revisado = _revalidar(request)
+    except SesionVencida:
+        raise
+    except ApiError as e:
+        messages.error(request, _mensaje(e))
+        return redirect('equipos:carga_masiva')
+    if revisado is None:
+        messages.warning(request, 'La vista previa ya no está disponible. Sube el archivo de nuevo.')
+        return redirect('equipos:carga_masiva')
+    if error:
+        messages.error(request, error)
+        return _mostrar(request, *revisado, elegidas=elegidas)
+    # Lo que quedó en "Decidir después" se ve como error en la vista previa.
+    return _mostrar(request, *revisado, ver_previa=True)

@@ -1,10 +1,16 @@
+from django.db.models import Q
 from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+
+from api.permisos import SoloAdministrador
 
 from auditoria.mixins import BitacoraMixin
 from catalogos import serializers as s
 from catalogos.models import (
-    Categoria, EstadoOperativo, EstadoRegistro, Origen, TipoArticulo, TipoMovimiento,
-    Ubicacion)
+    Categoria, Equivalencia, EstadoOperativo, EstadoRegistro, Origen, TipoArticulo,
+    TipoMovimiento, Ubicacion)
 
 
 def _filtro_activo(consulta, params):
@@ -63,3 +69,30 @@ class EstadoRegistroViewSet(_SoloLectura):
 class TipoMovimientoViewSet(_SoloLectura):
     queryset = TipoMovimiento.objects.all()
     serializer_class = s.TipoMovimientoSerializer
+
+
+class EquivalenciaViewSet(BitacoraMixin, viewsets.ModelViewSet):
+    """Equivalencias de la carga masiva (DEC-028). Solo el Administrador.
+    Filtros: ?campo=ubicacion, ?q=texto, ?activo=true|false. Sin DELETE: se desactiva."""
+
+    modulo = 'equivalencias'
+    serializer_class = s.EquivalenciaSerializer
+    permission_classes = [SoloAdministrador]
+
+    def get_queryset(self):
+        consulta = Equivalencia.objects.select_related('usuario')
+        params = self.request.query_params
+        if params.get('campo'):
+            consulta = consulta.filter(campo=params['campo'])
+        if params.get('q'):
+            consulta = consulta.filter(Q(texto__icontains=params['q']) | Q(valor__icontains=params['q']))
+        return _filtro_activo(consulta, params)
+
+    @action(detail=False, methods=['get'])
+    def opciones(self, request):
+        """GET /equivalencias/opciones/?campo=ubicacion → valores activos que se pueden elegir."""
+        from catalogos.equivalencias import Resolutor
+        campo = request.query_params.get('campo')
+        if campo not in dict(Equivalencia.CAMPOS):
+            raise ValidationError({'campo': 'Campo no válido.'})
+        return Response(Resolutor().opciones(campo))

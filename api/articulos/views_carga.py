@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 
 from api.permisos import SoloAdministrador
 from articulos import carga_masiva
+from catalogos import equivalencias
 
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
@@ -65,3 +66,18 @@ class ConfirmarView(APIView):
         except carga_masiva.ArchivoInvalido as error:
             raise ValidationError({'archivo': str(error)})
         return Response(resultado, status=201)
+
+
+class EquivalenciasView(APIView):
+    """POST /carga-masiva/equivalencias/ (JSON) → guarda lo que el Administrador
+    confirmó en el paso "Equivalencias" (DEC-028), todo o nada.
+
+    {"equivalencias": [{"campo", "texto", "valor"} o
+                       {"campo", "texto", "nuevo": {"nombre", "categoria"}}]}
+    "nuevo" crea la ubicación o el tipo de artículo y apunta la equivalencia a él."""
+
+    permission_classes = [SoloAdministrador]
+
+    def post(self, request):
+        guardadas = equivalencias.guardar(request.user, request.data.get('equivalencias'))
+        return Response({'guardadas': guardadas}, status=201)

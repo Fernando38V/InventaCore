@@ -36,6 +36,7 @@ MODULOS = [
     ('categorias', 'Categorías'),
     ('tipos_articulo', 'Tipos de artículo'),
     ('ubicaciones', 'Ubicaciones'),
+    ('equivalencias', 'Equivalencias'),
     ('usuarios', 'Usuarios'),
 ]
 NOMBRE_MODULO = dict(MODULOS)
@@ -47,6 +48,7 @@ TABLAS = {
     'articulo': 'Artículo', 'movimiento': 'Movimiento', 'resguardo': 'Resguardo',
     'personal': 'Personal', 'departamento': 'Departamento', 'categoria': 'Categoría',
     'tipo_articulo': 'Tipo de artículo', 'ubicacion': 'Ubicación', 'usuario': 'Usuario',
+    'equivalencia': 'Equivalencia',
 }
 
 FILTROS = ('q', 'usuario', 'modulo', 'accion', 'fecha_desde', 'fecha_hasta',
@@ -94,6 +96,8 @@ ETIQUETAS = {
     'departamento': 'Departamento', 'responsable': 'Responsable', 'codigo': 'Código',
     'nombre': 'Nombre', 'activo': 'Activo', 'foto': 'Foto', 'motivo': 'Motivo',
     'num': 'Número interno', 'folio': 'Folio', 'username': 'Usuario', 'ruta_pdf': 'Archivo PDF', 'hash_pdf': 'Huella del PDF',
+    'campo': 'Campo', 'texto': 'Texto en el archivo', 'texto_normalizado': 'Texto para comparar',
+    'valor': 'Equivale a',
 }
 
 FECHA_Y_HORA = re.compile(r'^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}')

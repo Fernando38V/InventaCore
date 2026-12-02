@@ -1,6 +1,6 @@
 from django.urls import path, register_converter
 
-from . import views
+from . import views, views_equivalencias
 from .config import CATALOGOS
 
 
@@ -21,6 +21,8 @@ app_name = 'catalogos'
 
 urlpatterns = [
     path('', views.inicio, name='listado'),
+    path('equivalencias/', views_equivalencias.lista, name='equivalencias'),
+    path('equivalencias/<int:num>/', views_equivalencias.editar, name='editar_equivalencia'),
     path('<catalogo:catalogo>/', views.lista, name='lista'),
     path('<catalogo:catalogo>/nuevo/', views.nuevo, name='nuevo'),
     path('<catalogo:catalogo>/<str:codigo>/editar/', views.editar, name='editar'),

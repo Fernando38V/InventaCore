@@ -10,4 +10,5 @@ router.register('origenes', views.OrigenViewSet, basename='origen')
 router.register('estados-operativos', views.EstadoOperativoViewSet, basename='estado-operativo')
 router.register('estados-registro', views.EstadoRegistroViewSet, basename='estado-registro')
 router.register('tipos-movimiento', views.TipoMovimientoViewSet, basename='tipo-movimiento')
+router.register('equivalencias', views.EquivalenciaViewSet, basename='equivalencia')
 urlpatterns = router.urls

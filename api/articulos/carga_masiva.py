@@ -28,7 +28,7 @@ import json
 import re
 import unicodedata
 from datetime import date, datetime
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from io import BytesIO
 from pathlib import Path
 
@@ -45,9 +45,10 @@ from articulos.models import Articulo
 from articulos.serializers import ArticuloCrearSerializer
 from articulos.servicios import alta_articulo
 from auditoria.models import Bitacora
+from catalogos import equivalencias as eqv
 from catalogos.folios import MAXIMO_POR_MES
-from catalogos.models import (Categoria, ContadorFolio, EstadoOperativo, Origen, TipoArticulo,
-                              Ubicacion)
+from catalogos.models import (Categoria, ContadorFolio, Equivalencia, EstadoOperativo, Origen,
+                              TipoArticulo, Ubicacion)
 from personal.models import Personal
 
 MAX_FILAS = 2000
@@ -90,13 +91,13 @@ HOJAS = [
 # depende de la hoja (Marbete o Folio).
 COLUMNAS = [
     ('identificador', 'Marbete o folio', 22, False),
-    ('categoria', 'Categoría', 28, True),
+    ('categoria', 'Categoría', 28, False),
     ('tipo_articulo', 'Tipo de artículo', 30, True),
     ('marca', 'Marca', 16, False),
     ('modelo', 'Modelo', 18, False),
     ('num_serie', 'Número de serie', 20, False),
-    ('color', 'Color', 14, True),
-    ('descripcion', 'Descripción', 42, True),
+    ('color', 'Color', 14, False),
+    ('descripcion', 'Descripción', 42, False),
     ('ubicacion', 'Ubicación', 34, True),
     ('resguardante', 'Resguardante', 38, True),
     ('estado_operativo', 'Estado operativo', 18, False),
@@ -141,7 +142,9 @@ def _hoja_conocida(nombre):
 
 
 # Marcadores que la Contadora usa para "no tiene": se toman como vacío (DEC-011, PEND-021).
-MARCADORES_VACIOS = {'s/s', 's/m', 's/n', 'n/a', 'na', '-', '--', '---', '—', '–'}
+MARCADORES_VACIOS = {'s/s', 's/m', 's/n', 'n/a', 'na', '-', '--', '---', '—', '–',
+                     # También como vienen en el inventario de la Contadora (DEC-028).
+                     'ss', 'sm', 'sn', 's/mod', 'sin serie', 'sin marca', 'sin modelo', '*'}
 
 
 def _texto(valor):
@@ -212,22 +215,28 @@ INSTRUCCIONES = [
     '1. ELIJA LA HOJA. El libro trae una hoja por origen: "Activos", "Comodatos" y "Enseres". '
     'Capture cada bien en la hoja que le corresponde, una fila por artículo. Las hojas que no use '
     'pueden quedar vacías. No cambie los encabezados ni los nombres de las hojas.',
-    '2. CAPTURE LOS DATOS OBLIGATORIOS (encabezado en rojo): Categoría, Tipo de artículo, Color, '
-    'Descripción, Ubicación y Resguardante; en Activos, también el Marbete. En Comodatos y Enseres la '
-    'primera columna es el Folio que el bien ya tiene (se respeta aunque tenga otro formato); si no '
-    'tiene, déjela vacía y el sistema le asigna uno nuevo.',
+    '2. CAPTURE LOS DATOS OBLIGATORIOS (encabezado en rojo): Tipo de artículo, Ubicación y '
+    'Resguardante; en Activos, también el Marbete. En Comodatos y Enseres la primera columna es el '
+    'Folio que el bien ya tiene (se respeta aunque tenga otro formato); si no tiene, déjela vacía y el '
+    'sistema le asigna uno nuevo. Si no escribe la categoría, o no es una del sistema, se toma la del '
+    'tipo. Sin color se guarda "Sin especificar" y sin descripción se guarda el texto del tipo de '
+    'artículo; los puede corregir después en la ficha.',
     '3. USE LAS LISTAS. Elija primero la categoría y luego el tipo: la lista del Tipo de artículo solo '
     'muestra los tipos de la categoría elegida. Ubicación, Resguardante, Estado operativo y ¿Donado? '
-    'también se eligen de la lista; el resguardante se identifica por su número de empleado. Color '
+    'también se eligen de la lista; el resguardante se reconoce por su número de empleado o por su '
+    'nombre completo, en cualquier orden. Color '
     'trae una lista de sugerencias, pero puede escribir otro: Excel le avisará y basta con aceptar. '
     'La fecha de adquisición se escribe día/mes/año (por ejemplo 15/03/2024); no se aceptan fechas '
     'futuras ni anteriores a 1980.',
     '4. SI PEGA DATOS DE OTRO EXCEL, use Pegado especial > Valores (solo valores), para no perder las '
     'listas. Fecha de adquisición: DD/MM/AAAA. Costo: un número (12500.50), opcional también en bienes '
-    'donados. En marca, modelo y número de serie, "S/S", "S/M", "N/A" o un guion se toman como vacío. '
+    'donados (se redondea a centavos). En marca, modelo y número de serie, "S/S", "SS", "S/M", "N/A" o un '
+    'guion se toman como vacío. '
     'El estado de registro lo calcula el sistema; no se captura. Estado operativo vacío = Útil.',
-    '5. SUBA EL ARCHIVO. El sistema muestra una vista previa con las filas válidas y las filas con error '
-    '(y avisos, por ejemplo posibles duplicados); al confirmar solo entran las válidas. Un marbete, folio '
+    '5. SUBA EL ARCHIVO. Si hay textos que el sistema no reconoce (por ejemplo "BODEGA CANCHAS"), primero '
+    'le pregunta a qué valor equivalen, una vez por texto, y lo recuerda para las siguientes cargas. '
+    'Después muestra una vista previa con las filas válidas y las filas con error (y avisos, por ejemplo '
+    'posibles duplicados); al confirmar solo entran las válidas. Un marbete, folio '
     'o serie que ya existe se rechaza. No suba dos veces el mismo archivo. Máximo '
     f'{MAX_FILAS} filas entre las tres hojas. Cargue primero el inventario más reciente (2026) y después '
     'los años anteriores.',
@@ -496,6 +505,8 @@ class _Catalogos:
         personal = list(Personal.objects.all())
         self.personal = mapa([(p.numero_empleado, p.pk) for p in personal]
                              + [(_etiqueta_personal(p), p.pk) for p in personal])
+        # Equivalencias, nombres de personal en otro orden y colores (DEC-028).
+        self.res = eqv.Resolutor()
 
     @staticmethod
     def buscar(mapa, texto):
@@ -525,7 +536,7 @@ def _fila_previa(hoja, numero, crudo, errores, alta=None, folio=None, avisos=Non
     resumen['origen'] = ORIGEN_NOMBRE[hoja]
     return {'hoja': hoja, 'fila': numero, 'estado': 'error' if errores else 'valida',
             'errores': errores, 'avisos': avisos if avisos is not None else {}, 'datos': resumen,
-            '_alta': alta, '_folio': folio}
+            '_alta': alta, '_folio': folio, '_pendientes': []}
 
 
 ORIGEN_DE_HOJA = {hoja: origen for hoja, origen, _ in HOJAS}
@@ -535,12 +546,16 @@ ORIGEN_NOMBRE = {'Activos': 'Activo', 'Comodatos': 'Comodato', 'Enseres': 'Enser
 def _validar_fila(hoja, numero, crudo, cat):
     errores = {}
     avisos = {}
+    # (campo, texto) que no se reconocieron y se pueden resolver con una
+    # equivalencia (paso "Equivalencias", DEC-028).
+    pendientes = []
     origen = ORIGEN_DE_HOJA[hoja]
     crudo = dict(crudo)
-    for clave in ('marca', 'modelo', 'num_serie'):
+    for clave in ('marca', 'modelo', 'num_serie', 'color', 'descripcion'):
         texto = _texto(crudo.get(clave))
         if texto is not None and _n(texto) in MARCADORES_VACIOS:
-            avisos[clave] = '"%s" se tomó como vacío y no se guardó.' % texto
+            if clave in ('marca', 'modelo', 'num_serie'):
+                avisos[clave] = '"%s" se tomó como vacío y no se guardó.' % texto
             crudo[clave] = None
 
     def pedir(clave):
@@ -549,33 +564,81 @@ def _validar_fila(hoja, numero, crudo, cat):
             return None
         return _texto(crudo.get(clave))
 
-    def catalogo(clave, mapa, nombre, obligatorio=True):
+    def sin_reconocer(clave, nombre, texto):
+        errores[clave] = ('No se reconoce %s "%s". Indique su equivalencia o elija un valor '
+                          'de la lista.' % (nombre, texto))
+        pendientes.append((clave, texto))
+
+    def catalogo(clave, mapa, nombre, obligatorio=True, equivalente=True):
         texto = pedir(clave) if obligatorio else _texto(crudo.get(clave))
         if texto is None:
             return None
         pk = cat.buscar(mapa, texto)
+        if pk is None and clave == 'resguardante':
+            pk = cat.res.persona_por_texto(texto)
+            if pk is not None:
+                pk = int(pk)
+        if pk is None and equivalente:
+            pk = cat.res.equivalencia(clave, texto)
+            if pk is not None and clave == 'resguardante':
+                pk = int(pk)
         if pk is None:
-            errores[clave] = 'No se reconoce %s "%s". Elija un valor de la lista.' % (nombre, texto)
+            if equivalente:
+                sin_reconocer(clave, nombre, texto)
+            else:
+                errores[clave] = 'No se reconoce %s "%s". Elija un valor de la lista.' % (nombre, texto)
         return pk
 
-    categoria = catalogo('categoria', cat.categorias, 'la categoría')
+    # Categoría y tipo. El tipo puede venir en "Tipo de artículo" o, si está
+    # vacío, en "Descripción" (así lo escribe la Contadora). La categoría del
+    # archivo solo se usa si es del sistema; si no, sale del tipo.
+    texto_categoria = _texto(crudo.get('categoria'))
+    categoria = cat.buscar(cat.categorias, texto_categoria) if texto_categoria else None
+    texto_tipo = _texto(crudo.get('tipo_articulo')) or _texto(crudo.get('descripcion'))
     tipo = None
-    texto_tipo = pedir('tipo_articulo')
-    if texto_tipo is not None and categoria is not None:
-        tipo = cat.tipos.get(categoria, {}).get(_n(texto_tipo))
+    if texto_tipo is None:
+        errores['tipo_articulo'] = 'Este dato es obligatorio.'
+    else:
+        if categoria is not None:
+            tipo = cat.tipos.get(categoria, {}).get(_n(texto_tipo))
         if tipo is None:
-            otras = cat.tipo_en_categorias.get(_n(texto_tipo))
-            if otras:
+            tipo = cat.res.equivalencia('tipo_articulo', texto_tipo)
+            if tipo is None and categoria is None:
+                tipo = cat.res.tipo_sin_categoria(texto_tipo)
+            if tipo is not None and categoria is not None and \
+                    cat.res.tipos[tipo].categoria_id != categoria:
                 errores['tipo_articulo'] = 'El tipo "%s" no pertenece a la categoría "%s".' % (
                     texto_tipo, cat.nombre_categoria[categoria])
-            else:
-                errores['tipo_articulo'] = (
-                    'No se reconoce el tipo de artículo "%s". Elija un valor de la lista.'
-                    % texto_tipo)
+                tipo = None
+            elif tipo is None:
+                otras = cat.tipo_en_categorias.get(_n(texto_tipo))
+                if otras and categoria is not None:
+                    errores['tipo_articulo'] = 'El tipo "%s" no pertenece a la categoría "%s".' % (
+                        texto_tipo, cat.nombre_categoria[categoria])
+                else:
+                    sin_reconocer('tipo_articulo', 'el tipo de artículo', texto_tipo)
+        # Si la categoría no es del sistema (la Contadora pega su "nombre de la
+        # cuenta"), se usa la del tipo sin avisar: pasa en casi todas sus filas.
     ubicacion = catalogo('ubicacion', cat.ubicaciones, 'la ubicación')
     resguardante = catalogo('resguardante', cat.personal, 'al resguardante')
     estado = catalogo('estado_operativo', cat.estados, 'el estado operativo', obligatorio=False)
-    color, descripcion = pedir('color'), pedir('descripcion')
+
+    # Color y descripción: obligatorios en el alta manual (DEC-011), pero en la
+    # carga masiva un vacío no detiene la fila (DEC-028).
+    color = _texto(crudo.get('color'))
+    if color is None:
+        color = eqv.COLOR_SIN_ESPECIFICAR
+        avisos['color'] = 'Sin color: se guardó "%s".' % eqv.COLOR_SIN_ESPECIFICAR
+    else:
+        canonico = cat.res.colores.canonico(color)
+        if canonico != color and _n(canonico) != _n(color):
+            avisos['color'] = '"%s" se guardó como "%s".' % (color, canonico)
+        color = canonico
+    descripcion = _texto(crudo.get('descripcion'))
+    if descripcion is None and texto_tipo is not None:
+        descripcion = texto_tipo      # sin aviso, por la misma razón
+    if descripcion is not None and len(descripcion) > 150:
+        errores['descripcion'] = 'La descripción no puede tener más de 150 caracteres.'
 
     try:
         donado = _si_no(crudo.get('donado'))
@@ -597,6 +660,14 @@ def _validar_fila(hoja, numero, crudo, cat):
     except ValueError:
         costo = None
         errores['costo_adquisicion'] = 'El costo debe ser un número.'
+    else:
+        # Excel guarda 884.0016 o 331.4394: se redondea a centavos (DEC-028).
+        if costo is not None and costo != costo.quantize(Decimal('0.01')):
+            redondeado = costo.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+            if abs(costo - redondeado) >= Decimal('0.0001'):
+                avisos['costo_adquisicion'] = 'El costo %s se redondeó a %s.' % (
+                    _texto(crudo.get('costo_adquisicion')), redondeado)
+            costo = redondeado
 
     identificador = _texto(crudo.get('identificador'))
     folio = None
@@ -609,7 +680,9 @@ def _validar_fila(hoja, numero, crudo, cat):
             errores['identificador'] = 'El folio no puede tener más de 25 caracteres.'
 
     if errores:
-        return _fila_previa(hoja, numero, crudo, errores, avisos=avisos)
+        fila = _fila_previa(hoja, numero, crudo, errores, avisos=avisos)
+        fila['_pendientes'] = pendientes
+        return fila
 
     entrada = {'origen': origen, 'tipo_articulo': tipo, 'ubicacion': ubicacion,
                'resguardante': resguardante, 'color': color, 'descripcion': descripcion,
@@ -749,6 +822,52 @@ def _lote_previo(huella):
         modulo='carga_masiva', registro_id='lote-%s' % huella[:12]).select_related('usuario').first()
 
 
+CAMPOS_PENDIENTES = [Equivalencia.TIPO_ARTICULO, Equivalencia.UBICACION,
+                     Equivalencia.RESGUARDANTE, Equivalencia.ESTADO_OPERATIVO]
+
+
+def _pendientes(filas, cat):
+    """Textos sin reconocer, una vez cada uno, con cuántas filas los usan y
+    hasta tres sugerencias (DEC-028)."""
+    juntos = {}
+    for fila in filas:
+        for campo, texto in fila.get('_pendientes') or []:
+            clave = (campo, _n(texto))
+            if clave not in juntos:
+                juntos[clave] = {'campo': campo, 'texto': texto, 'filas': 0, 'hojas': []}
+            juntos[clave]['filas'] += 1
+            if fila['hoja'] not in juntos[clave]['hojas']:
+                juntos[clave]['hojas'].append(fila['hoja'])
+    etiquetas = {campo: {o['valor']: o['etiqueta'] for o in cat.res.opciones(campo)}
+                 for campo in CAMPOS_PENDIENTES}
+    resultado = []
+    for (campo, _), p in sorted(juntos.items(), key=lambda x: (
+            CAMPOS_PENDIENTES.index(x[0][0]), -x[1]['filas'], x[0][1])):
+        sugeridas = [(v, pu, pa) for v, pu, pa in cat.res.sugerencias(campo, p['texto'])
+                     if v in etiquetas[campo]]
+        sugerencias = [{'valor': v, 'etiqueta': etiquetas[campo][v], 'puntaje': round(pu, 2)}
+                       for v, pu, _ in sugeridas]
+        p['campo_nombre'] = eqv.NOMBRE_CAMPO[campo]
+        p['sugerencias'] = sugerencias
+        # Solo se deja elegida una sugerencia muy parecida.
+        p['elegida'] = (sugeridas[0][0] if sugeridas
+                        and sugeridas[0][2] >= eqv.UMBRAL_ELEGIDA else None)
+        p['puede_crear'] = campo in (Equivalencia.UBICACION, Equivalencia.TIPO_ARTICULO)
+        resultado.append(p)
+    return resultado
+
+
+def _opciones_equivalencias(cat, pendientes):
+    if not pendientes:
+        return {}
+    campos = {p['campo'] for p in pendientes}
+    opciones = {campo: cat.res.opciones(campo) for campo in CAMPOS_PENDIENTES if campo in campos}
+    if Equivalencia.TIPO_ARTICULO in campos:
+        opciones['categorias'] = [{'valor': c.pk, 'etiqueta': c.nombre} for c in sorted(
+            (c for c in cat.res.categorias.values() if c.activo), key=lambda c: _n(c.nombre))]
+    return opciones
+
+
 def validar_archivo(contenido):
     """Vista previa: no guarda nada. Devuelve el resumen y todas las filas."""
     crudas, ignoradas = leer_archivo(contenido)
@@ -760,6 +879,7 @@ def validar_archivo(contenido):
     for f in filas:
         f['folio_nuevo'] = _asigna_folio(f)
     validas = sum(1 for f in filas if f['estado'] == 'valida')
+    pendientes = _pendientes(filas, catalogos)
     huella = hashlib.sha256(contenido).hexdigest()
     previo = _lote_previo(huella)
     hojas = []
@@ -781,6 +901,9 @@ def validar_archivo(contenido):
             'usuario': previo.usuario.username},
         'hojas': hojas, 'hojas_ignoradas': ignoradas,
         'columnas': dict(ENCABEZADOS, identificador='Marbete o folio'), 'filas': filas,
+        # Textos sin reconocer, para el paso "Equivalencias" (DEC-028).
+        'pendientes': pendientes,
+        'opciones_equivalencias': _opciones_equivalencias(catalogos, pendientes),
     }
 
 

@@ -102,7 +102,7 @@
       crear().start({ facingMode: 'environment' },
         { fps: 10, qrbox: function (ancho, alto) { var lado = Math.floor(Math.min(ancho, alto) * 0.8); return { width: lado, height: lado }; } },
         function (texto) { detener().then(function () { abrir(texto); }); },
-        function () { /* sin código en este cuadro: se sigue buscando */ })
+        function () { /* sin código en este cuadro, se sigue buscando */ })
         .then(function () { ponerBotones(true); aviso('Apunta al código QR de la etiqueta.'); })
         .catch(function (e) {
           var nombre = (e && e.name) || '';

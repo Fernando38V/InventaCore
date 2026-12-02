@@ -519,6 +519,27 @@ CREATE TABLE bitacora (
 ) ENGINE=InnoDB;
 
 
+/* DEC-028: equivalencias de la carga masiva. Cada fila dice: cuando el archivo
+   traiga `texto` en la columna `campo`, tomarlo como `valor` (código de tipo,
+   de ubicación o de estado operativo, o `num` del personal). `valor` no es FK
+   porque apunta a tablas distintas según `campo`; la API valida que exista y
+   esté activo. Se compara por texto_normalizado (sin mayúsculas, acentos ni
+   espacios extra). No se borra: se desactiva con `activo`. */
+CREATE TABLE equivalencia (
+    num                INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    campo              VARCHAR(20)  NOT NULL,   -- tipo_articulo, ubicacion, resguardante, estado_operativo
+    texto              VARCHAR(150) NOT NULL,
+    texto_normalizado  VARCHAR(150) NOT NULL,
+    valor              VARCHAR(20)  NOT NULL,
+    activo             TINYINT(1)   NOT NULL DEFAULT 1,
+    fecha_registro     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    usuario            INT          NULL,       -- NULL: carga inicial
+    CONSTRAINT uq_equivalencia_campo_texto UNIQUE (campo, texto_normalizado),
+    CONSTRAINT fk_equivalencia_usuario
+        FOREIGN KEY (usuario) REFERENCES usuario (num)
+) ENGINE=InnoDB;
+
+
 /* ==========================================================================
    DATOS PRECARGADOS (catálogos)
    ========================================================================== */
@@ -553,6 +574,11 @@ INSERT INTO estado_operativo (codigo, nombre) VALUES
 ('UTIL',  'Útil'),
 ('OBS',   'Obsoleto'),
 ('NOLOC', 'No localizado');
+
+/* DEC-028: acuerdo con la Contadora, "AUT PARA BAJA" = Obsoleto. */
+INSERT INTO equivalencia (campo, texto, texto_normalizado, valor) VALUES
+('estado_operativo', 'AUT PARA BAJA',        'aut para baja',        'OBS'),
+('estado_operativo', 'Autorizado para baja', 'autorizado para baja', 'OBS');
 
 INSERT INTO estado_registro (codigo, nombre) VALUES
 ('PEND', 'Pendiente'),

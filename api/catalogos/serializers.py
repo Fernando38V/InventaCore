@@ -1,8 +1,8 @@
 from rest_framework import serializers
 
 from catalogos.models import (
-    Categoria, EstadoOperativo, EstadoRegistro, Origen, TipoArticulo, TipoMovimiento,
-    Ubicacion)
+    Categoria, Equivalencia, EstadoOperativo, EstadoRegistro, Origen, TipoArticulo,
+    TipoMovimiento, Ubicacion)
 from catalogos.codigos import CodigoAutomatico
 
 UBICACION_NO_LOCALIZADO = 'UBI-NOLOC'
@@ -95,3 +95,61 @@ OrigenSerializer = _simple(Origen)
 EstadoOperativoSerializer = _simple(EstadoOperativo)
 EstadoRegistroSerializer = _simple(EstadoRegistro)
 TipoMovimientoSerializer = _simple(TipoMovimiento)
+
+
+class EquivalenciaSerializer(serializers.ModelSerializer):
+    """Equivalencias de la carga masiva (DEC-028). Al crear se indican campo,
+    texto y valor; después solo se cambian `valor` y `activo`."""
+
+    campo_nombre = serializers.CharField(source='get_campo_display', read_only=True)
+    valor_etiqueta = serializers.SerializerMethodField()
+    usuario_nombre = serializers.CharField(source='usuario.username', read_only=True, default=None)
+
+    class Meta:
+        model = Equivalencia
+        fields = ['num', 'campo', 'campo_nombre', 'texto', 'valor', 'valor_etiqueta', 'activo',
+                  'fecha_registro', 'usuario_nombre']
+        read_only_fields = ['num', 'fecha_registro']
+
+    def get_valor_etiqueta(self, obj):
+        destinos = self.context.setdefault('_destinos', {})
+        if obj.campo not in destinos:
+            destinos[obj.campo] = {o['valor']: o['etiqueta'] for o in _opciones_todas(obj.campo)}
+        return destinos[obj.campo].get(obj.valor)
+
+    def validate(self, datos):
+        from catalogos.equivalencias import Resolutor, _valor_valido, normalizar
+        if self.instance is not None:
+            for campo in ('campo', 'texto'):
+                if campo in datos and datos[campo] != getattr(self.instance, campo):
+                    raise serializers.ValidationError(
+                        {campo: 'No se cambia: desactive esta equivalencia y cree otra.'})
+        campo = datos.get('campo', getattr(self.instance, 'campo', None))
+        valor = datos.get('valor', getattr(self.instance, 'valor', None))
+        if 'valor' in datos and not _valor_valido(Resolutor(), campo, valor):
+            raise serializers.ValidationError({'valor': 'Ese valor no existe o está desactivado.'})
+        if self.instance is None:
+            texto = ' '.join(str(datos.get('texto') or '').split())
+            datos['texto'] = texto
+            datos['texto_normalizado'] = normalizar(texto)
+            if Equivalencia.objects.filter(campo=campo, texto_normalizado=datos['texto_normalizado']).exists():
+                raise serializers.ValidationError({'texto': 'Ese texto ya tiene una equivalencia.'})
+        return datos
+
+    def create(self, datos):
+        datos['usuario'] = self.context['request'].user
+        return super().create(datos)
+
+
+def _opciones_todas(campo):
+    """Etiqueta de cada valor posible, también desactivados (para mostrar)."""
+    from catalogos.equivalencias import etiqueta_personal, etiqueta_tipo, etiqueta_ubicacion
+    from personal.models import Personal
+    if campo == Equivalencia.TIPO_ARTICULO:
+        return [{'valor': t.pk, 'etiqueta': etiqueta_tipo(t)}
+                for t in TipoArticulo.objects.select_related('categoria')]
+    if campo == Equivalencia.UBICACION:
+        return [{'valor': u.pk, 'etiqueta': etiqueta_ubicacion(u)} for u in Ubicacion.objects.all()]
+    if campo == Equivalencia.RESGUARDANTE:
+        return [{'valor': str(p.pk), 'etiqueta': etiqueta_personal(p)} for p in Personal.objects.all()]
+    return [{'valor': e.pk, 'etiqueta': e.nombre} for e in EstadoOperativo.objects.all()]

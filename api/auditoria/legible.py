@@ -60,6 +60,8 @@ def texto_de(obj):
         return '%s (%s)' % (obj.personal.nombre_completo, obj.username)
     if nombre == 'Articulo':
         return '%s (%s)' % (obj.tipo_articulo.nombre, obj.identificador)
+    if nombre == 'Equivalencia':
+        return '"%s" (%s)' % (obj.texto, obj.get_campo_display())
     if hasattr(obj, 'folio'):
         return obj.folio
     if hasattr(obj, 'nombre'):

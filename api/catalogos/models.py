@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -152,3 +153,50 @@ class ContadorFolio(models.Model):
 
     def __str__(self):
         return '%s: %d' % (self.clave, self.ultimo)
+
+
+class Equivalencia(models.Model):
+    """Texto que la carga masiva reconoce como un valor de catálogo (DEC-028).
+
+    El inventario de la Contadora escribe las cosas de muchas formas
+    ("BODEGA CANCHAS", "OFICINA INFORMATICA", "AUT PARA BAJA"). Cada fila dice:
+    cuando el archivo traiga `texto` en la columna `campo`, tomarlo como
+    `valor` (la llave del catálogo: código de tipo, de ubicación o de estado
+    operativo, o número interno del empleado). Se compara sin mayúsculas,
+    acentos ni espacios extra (`texto_normalizado`). No se borra: se desactiva.
+    """
+
+    TIPO_ARTICULO = 'tipo_articulo'
+    UBICACION = 'ubicacion'
+    RESGUARDANTE = 'resguardante'
+    ESTADO_OPERATIVO = 'estado_operativo'
+    CAMPOS = [
+        (TIPO_ARTICULO, 'Tipo de artículo'),
+        (UBICACION, 'Ubicación'),
+        (RESGUARDANTE, 'Resguardante'),
+        (ESTADO_OPERATIVO, 'Estado operativo'),
+    ]
+
+    num = models.AutoField(primary_key=True)
+    campo = models.CharField(max_length=20, choices=CAMPOS)
+    texto = models.CharField(max_length=150)
+    texto_normalizado = models.CharField(max_length=150)
+    valor = models.CharField(max_length=20)
+    activo = models.BooleanField(default=True)
+    fecha_registro = models.DateTimeField(auto_now_add=True)
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+        db_column='usuario', related_name='equivalencias')
+
+    class Meta:
+        db_table = 'equivalencia'
+        ordering = ['campo', 'texto_normalizado']
+        constraints = [
+            models.UniqueConstraint(fields=['campo', 'texto_normalizado'],
+                                    name='uq_equivalencia_campo_texto'),
+        ]
+        verbose_name = 'equivalencia'
+        verbose_name_plural = 'equivalencias'
+
+    def __str__(self):
+        return '%s: %s → %s' % (self.campo, self.texto, self.valor)

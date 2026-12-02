@@ -219,8 +219,6 @@
   <button type="button" id="vaciarMarbetes" class="btn btn-outline-secondary btn-sm">Vaciar selección</button>
 </div>
 <script>
-  // Selección de artículos para imprimir marbetes: se guarda en esta pestaña (sessionStorage)
-  // para que siga al cambiar de página, buscar o filtrar. El tope por impresión es de 50.
   (function () {
     var CLAVE = 'ic_marbetes', TOPE = 50;
     function leer() { try { return JSON.parse(sessionStorage.getItem(CLAVE)) || []; } catch (e) { return []; } }

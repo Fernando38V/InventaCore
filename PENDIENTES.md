@@ -259,3 +259,14 @@ Prioridad: BAJA
 - INVENTARIO_ESTADO_ACTUAL.md: dos columnas, alcance de la tesina y alcance del software.
 - Evidencia de pruebas de resguardos, dashboard y reportes (05/11/2026): capturas, PDF RES-0001 de ejemplo y las pruebas automáticas del cliente (`python manage.py test`). Guardarlas para la tesina.
 - Evidencia de pruebas de catálogos y personal: pruebas automáticas del cliente (`python manage.py test catalogos`) y pruebas manuales del 01/11/2026 con capturas y registros de bitácora. Guardar las capturas.
+
+PEND-029 — Carga del inventario de la Contadora con equivalencias (DEC-028)
+Prioridad: ALTA. Estado: implementado el 01/12/2026; falta revisar y cargar.
+
+- Fernando revisa `InventaCore_Equivalencias_para_revisar.xlsx` (45 ubicaciones y 210 tipos propuestos). Con lo que apruebe se regenera `equivalencias_iniciales.csv`. El CSV actual trae las propuestas tal como están.
+- Antes de la primera carga real: dar de alta al personal resguardante (11 personas en el inventario de Tijuana II; "MEZA DOMIGUEZ THANIA" probablemente es Domínguez: el sistema la sugiere, no la elige sola).
+- Textos que el sistema le preguntará a la Contadora (no tienen propuesta): SALONES, SALONES 15 Y 16, EN SU CAJA, EDIFICIO 2 PLANTAS, "*", FREIRE.
+- Por decidir: en Enseres, el número de serie trae códigos que se repiten (56112101 en 99 filas, 56112103, 56112100…); parecen claves de catálogo, no series. Hoy se rechazan como "Repetido" (la serie es única en la base). Opciones: dejarlo así y que se corrijan en el Excel, o tomar como vacía una serie que se repite en el archivo (con aviso).
+- "NO LOCALIZADO" con una ubicación real sigue siendo error (DEC-012: va con "Sin ubicar"). 2 activos.
+- Prueba con su inventario de Tijuana II (01/12/2026, base de prueba): primera mitad 1 914 filas → 1 888 válidas; segunda mitad 762 → 498 (las demás por las series repetidas). El archivo de Fernando (306 activos) pasó de 0 a 296 válidas.
+- Manual de usuario: explicar el paso Equivalencias y el orden (personal, ubicaciones y catálogos primero).

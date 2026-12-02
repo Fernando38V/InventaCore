@@ -1,0 +1,107 @@
+{% extends "base/layout_app.html" %}
+{% load static %}
+
+{% block title %}Equivalencias · InventaCore{% endblock %}
+{% block nav_catalogos %}active{% endblock %}
+{% block page_title %}Catálogos{% endblock %}
+{% block page_subtitle %}Textos de la carga masiva que el sistema ya sabe reconocer{% endblock %}
+
+{% block app_content %}
+
+{% include "base/_avisos.html" %}
+
+{% if error_api %}
+<div class="aviso aviso--rojo" role="alert"><span>{{ error_api }}</span></div>
+{% endif %}
+
+<nav class="cat-tabs" aria-label="Catálogos">
+  {% for t in pestanas %}
+  <a class="cat-tabs__tab {% if t.activa %}is-active{% endif %}" href="{{ t.url }}"
+     {% if t.activa %}aria-current="page"{% endif %}>{{ t.titulo }}</a>
+  {% endfor %}
+</nav>
+
+<div class="lista-header">
+  <p class="lista-header__conteo">
+    <strong>{{ total }}</strong> equivalencia{{ total|pluralize }} {% if hay_filtros %}encontrada{% else %}registrada{% endif %}{{ total|pluralize }}
+  </p>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'equipos:carga_masiva' %}">Ir a la carga masiva</a>
+</div>
+
+<p class="eqv-ayuda">
+  Cada fila dice: cuando un archivo de carga masiva traiga este texto, el sistema lo toma como este valor.
+  Se crean al confirmar el paso <em>Equivalencias</em> de la carga masiva. Mayúsculas, acentos y espacios extra no cuentan.
+</p>
+
+<form class="filtros" method="get" action="{% url 'catalogos:equivalencias' %}" id="formFiltros">
+  <div class="filtros__busqueda">
+    <div class="filtros__campo">
+      <span class="filtros__lupa" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </span>
+      <input class="filtros__input" type="search" name="q" value="{{ f.q }}"
+             placeholder="Texto del archivo, por ejemplo BODEGA CANCHAS" aria-label="Buscar equivalencia">
+    </div>
+    <button class="btn btn-primary btn-sm filtros__btn" type="submit">Buscar</button>
+  </div>
+  <div class="filtros__selects">
+    <select class="filtros__select" name="campo" data-autosubmit aria-label="Todos los campos">
+      <option value="">Todos los campos</option>
+      {% for valor, texto in campos %}<option value="{{ valor }}" {% if f.campo == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}
+    </select>
+    <select class="filtros__select" name="activo" data-autosubmit aria-label="Todos los estados">
+      <option value="">Todos los estados</option>
+      <option value="true" {% if f.activo == 'true' %}selected{% endif %}>Activas</option>
+      <option value="false" {% if f.activo == 'false' %}selected{% endif %}>Inactivas</option>
+    </select>
+    {% if hay_filtros %}<a class="filtros__limpiar" href="{% url 'catalogos:equivalencias' %}">Limpiar</a>{% endif %}
+  </div>
+</form>
+
+{% if filas %}
+<div class="tabla-wrap">
+  <table class="tabla-catalogo">
+    <thead>
+      <tr><th>Texto en el archivo</th><th>Campo</th><th>Equivale a</th><th>Registró</th><th>Estado</th><th><span class="visually-hidden">Acciones</span></th></tr>
+    </thead>
+    <tbody>
+      {% for e in filas %}
+      <tr {% if not e.activo %}class="fila-inactiva"{% endif %}>
+        <td data-label="Texto en el archivo" class="celda-fuerte">{{ e.texto }}</td>
+        <td data-label="Campo">{{ e.campo_nombre }}</td>
+        <td data-label="Equivale a">{{ e.valor_etiqueta|default:e.valor }}</td>
+        <td data-label="Registró" class="celda-secundaria">{{ e.usuario_nombre|default:"Carga inicial" }}</td>
+        <td data-label="Estado">
+          {% if e.activo %}<span class="badge-estado badge-estado--verde">Activa</span>{% else %}<span class="badge-estado badge-estado--gris">Inactiva</span>{% endif %}
+        </td>
+        <td class="celda-acciones">
+          <a class="accion-icono" href="{% url 'catalogos:editar_equivalencia' e.num %}" title="Corregir" aria-label="Corregir {{ e.texto }}">
+            <svg width="16" height="16"><use href="#icon-edit"/></svg>
+            <span class="accion-icono__texto">Corregir</span>
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "base/_paginacion.html" %}
+{% else %}
+<div class="vacio"><div><h2 class="vacio__titulo">{% if hay_filtros %}Ninguna equivalencia coincide{% else %}Todavía no hay equivalencias{% endif %}</h2></div></div>
+{% endif %}
+
+{% endblock app_content %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalogos.css' %}">
+<style>.eqv-ayuda { max-width: 860px; margin: -4px 0 14px; font-size: 12.5px; color: var(--ic-muted); line-height: 1.5; }</style>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+document.querySelectorAll('[data-autosubmit]').forEach(function (s) {
+  s.addEventListener('change', function () { s.form.submit(); });
+});
+</script>
+{% endblock %}
