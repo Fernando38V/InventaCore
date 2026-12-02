@@ -43,7 +43,7 @@
       <li>Obligatorios: tipo de artículo, ubicación y resguardante. En Activos, también el marbete.</li>
       <li>Puedes pegar los datos de tu inventario tal como los tienes: lo que el sistema no reconozca te lo preguntará una vez y lo recordará.</li>
       <li>Comodatos y Enseres sin folio: el sistema les asigna uno.</li>
-      <li>Marbete, folio o serie que ya existan se rechazan como duplicados.</li>
+      <li>Un marbete o folio que ya exista se rechaza como duplicado; una serie repetida solo se avisa.</li>
       <li>Hasta 2000 filas y 5 MB por archivo. Carga primero el inventario más reciente.</li>
     </ul>
     <a class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2" href="{% url 'equipos:plantilla_carga' %}">
@@ -216,7 +216,7 @@
 <div class="aviso aviso--verde" role="status">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
   <span>Se cargaron <strong>{{ resultado.cargados }}</strong> artículo{{ resultado.cargados|pluralize }} de {{ resultado.archivo }}.
-    {% if resultado.rechazados %}{{ resultado.rechazados }} fila{{ resultado.rechazados|pluralize }} con error no se cargaron.{% endif %}</span>
+    {% if resultado.rechazados %}{{ resultado.rechazados }} fila{{ resultado.rechazados|pluralize }} con error no se carg{{ resultado.rechazados|pluralize:'ó,aron' }}.{% endif %}</span>
 </div>
 
 <div class="carga-resumen">

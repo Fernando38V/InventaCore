@@ -203,6 +203,7 @@ class ConfirmarTests(BaseCarga):
         self.assertContains(r, 'Se cargaron <strong>1</strong> artículo')
         self.assertContains(r, '/articulos/detalle/15/')
         self.assertContains(r, 'Número de serie:</strong> Duplicado.')
+        self.assertContains(r, '1 fila con error no se cargó.')
         self.assertEqual(self.copias(), [])
         self.assertNotIn('carga_masiva', self.client.session)
 

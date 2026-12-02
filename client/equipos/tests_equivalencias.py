@@ -68,7 +68,7 @@ class PasoEquivalenciasTests(BaseEquivalencias):
         html = r.content.decode()
         self.assertIn('BODEGA CANCHAS', html)
         self.assertIn('<option value="UBI-029" selected>UBI-029 · Bodega de canchas</option>', html)
-        self.assertIn('Crear ubicación nuevo', html.replace('ubicación nuevo…', 'ubicación nuevo'))
+        self.assertIn('Crear ubicación nueva…', html)
         self.assertIn('name="categoria_0"', html)      # tipo nuevo pide categoría
         self.assertNotIn('name="nombre_2"', html)      # el personal no se crea aquí
         self.assertIn('Decidir después', html)

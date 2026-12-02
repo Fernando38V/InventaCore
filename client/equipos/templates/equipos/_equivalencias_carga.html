@@ -51,7 +51,7 @@
                 {% endif %}
                 {% if p.puede_crear %}
                 <optgroup label="Nuevo">
-                  <option value="{{ NUEVO }}"{% if p.elegida == NUEVO %} selected{% endif %}>＋ Crear {% if p.campo == 'ubicacion' %}ubicación{% else %}tipo de artículo{% endif %} nuevo…</option>
+                  <option value="{{ NUEVO }}"{% if p.elegida == NUEVO %} selected{% endif %}>＋ Crear {% if p.campo == 'ubicacion' %}ubicación nueva{% else %}tipo de artículo nuevo{% endif %}…</option>
                 </optgroup>
                 {% endif %}
                 <optgroup label="Todos">
