@@ -19,7 +19,6 @@
 {% endif %}
 
 {% if vista == 'pendientes' %}
-{# ------------------------------------------------ asignaciones por emitir #}
 
 <p class="panel__nota">
   Asignaciones que cambiaron de resguardante y aún no tienen resguardo. Un resguardo junta varias
@@ -114,7 +113,6 @@
 {% endif %}
 
 {% else %}
-{# ------------------------------------------------------ resguardos emitidos #}
 
 <form class="filtros" method="get" action="{% url 'movimientos:resguardos' %}">
   <input type="hidden" name="vista" value="emitidos">

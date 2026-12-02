@@ -24,7 +24,6 @@
 {% endif %}
 
 {% if vista == 'inventario' %}
-{# ------------------------------------------------------------ inventario #}
 <form class="filtros" method="get" action="{% url 'reportes:listado' %}">
   <div class="filtros__selects">
     <select class="filtros__select" name="ubicacion" aria-label="Ubicación">
@@ -66,7 +65,6 @@
 {% endif %}
 
 {% elif vista == 'resguardante' %}
-{# -------------------------------------------------------- por resguardante #}
 <form class="filtros" method="get" action="{% url 'reportes:listado' %}">
   <input type="hidden" name="vista" value="resguardante">
   <div class="filtros__selects">
@@ -96,7 +94,6 @@
 {% endif %}
 
 {% else %}
-{# --------------------------------------------------------------- historial #}
 <form class="filtros" method="get" action="{% url 'reportes:listado' %}">
   <input type="hidden" name="vista" value="historial">
   <div class="filtros__busqueda">

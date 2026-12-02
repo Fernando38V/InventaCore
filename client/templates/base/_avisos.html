@@ -1,4 +1,3 @@
-{% comment %}Mensajes de django.contrib.messages con los mismos avisos de equipos. Requiere catalogos.css.{% endcomment %}
 {% for m in messages %}
 <div class="aviso aviso--{% if m.tags == 'error' %}rojo{% elif m.tags == 'warning' %}ambar{% else %}verde{% endif %}" role="status">
   {% if m.tags == 'error' or m.tags == 'warning' %}

@@ -239,7 +239,6 @@
     return form.querySelector('input[name="estado_operativo"]:checked');
   }
 
-  // DEC-012: un artículo No localizado que sale de «Sin ubicar» se reconfirma.
   function recupera() {
     return sinLocalizar && tipoSel.value === 'REUB'
       && ubicacionSel.value !== '' && ubicacionSel.value !== UBI_NOLOC;
@@ -251,8 +250,6 @@
     bloqueUbicacion.hidden = !(tipo === 'REUB' || tipo === 'REPA' || tipo === 'RETE');
     bloqueResguardante.hidden = (tipo !== 'REUB');
 
-    // «Sin ubicar» solo se usa en una reubicación y solo si el artículo está localizado
-    // (la pérdida se registra con REUB; un No localizado ya está ahí).
     var permiteNoloc = (tipo === 'REUB' && !sinLocalizar);
     Array.prototype.forEach.call(ubicacionSel.options, function (op) {
       if (op.value === UBI_NOLOC) {
@@ -262,8 +259,6 @@
     });
     if (!permiteNoloc && ubicacionSel.value === UBI_NOLOC) { ubicacionSel.value = ''; }
 
-    // En una reubicación no se ofrece lo que el artículo ya tiene (en REPA/RETE la
-    // misma ubicación sí es válida: puede volver al mismo lugar).
     var ocultaActuales = (tipo === 'REUB');
     Array.prototype.forEach.call(ubicacionSel.options, function (op) {
       if (op.value && op.value === UBI_ACTUAL) {
@@ -323,7 +318,6 @@
     document.getElementById('rsResguardante').textContent =
       (!bloqueResguardante.hidden && textoSelect(resguardanteSel)) || '—';
     var est = estadoElegido();
-    // Solo aplica al recuperar un artículo No localizado (DEC-012); si no, la fila no se muestra.
     document.getElementById('rsEstadoFila').hidden = bloqueEstado.hidden;
     document.getElementById('rsEstado').textContent =
       (!bloqueEstado.hidden && est) ? est.parentElement.textContent.trim() : '—';
