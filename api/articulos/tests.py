@@ -111,9 +111,10 @@ class ArticuloRechazadosTests(TestCase):
     def test_serie_vacia(self):
         rechaza(self, num_serie='')
 
-    def test_serie_repetida(self):
+    def test_serie_repetida_se_permite(self):
+        # DEC-029: un lote puede compartir la serie; la base ya no la rechaza.
         crear(num_serie='SN-1')
-        rechaza(self, marbete_oficial='M-2', num_serie='SN-1')
+        self.assertEqual(crear(marbete_oficial='M-2', num_serie='SN-1').num_serie, 'SN-1')
 
     def test_marbete_repetido(self):
         crear()

@@ -304,7 +304,7 @@ CREATE TABLE articulo (
     -- interfaz muestra "Sin especificar"; no se guardan textos como S/M o S/S.
     marca              VARCHAR(50)   NULL,
     modelo             VARCHAR(60)   NULL,
-    num_serie          VARCHAR(50)   NULL UNIQUE,   -- único si existe (RF-09 y RF-23)
+    num_serie          VARCHAR(150)  NULL,          -- DEC-029: puede repetirse (lote); se avisa
     color              VARCHAR(25)   NOT NULL,
     descripcion        VARCHAR(150)  NOT NULL,
     fecha_adquisicion  DATE          NULL,
@@ -368,6 +368,9 @@ CREATE TABLE articulo (
         OR (ubicacion <> 'UBI-NOLOC' AND estado_operativo <> 'NOLOC')
     )
 ) ENGINE=InnoDB;
+
+-- DEC-029: la serie ya no es única, pero se busca por ella (RF-09).
+CREATE INDEX ix_articulo_num_serie ON articulo (num_serie);
 
 -- PEND-027: foto del artículo, una por artículo, guardada en la base de datos.
 -- Va en otra tabla para que las consultas del inventario nunca arrastren la

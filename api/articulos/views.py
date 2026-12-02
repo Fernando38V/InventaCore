@@ -11,7 +11,7 @@ from articulos.filtros import con_relaciones, inventario
 from articulos.models import Articulo
 from articulos.serializers import (
     ArticuloCorregirSerializer, ArticuloCrearSerializer, ArticuloSerializer)
-from articulos.servicios import alta_articulo, corregir_articulo
+from articulos.servicios import alta_articulo, aviso_serie, corregir_articulo
 from movimientos.models import Movimiento
 from movimientos.serializers import MovimientoSerializer
 
@@ -38,7 +38,15 @@ class ArticuloViewSet(mixins.CreateModelMixin, mixins.ListModelMixin,
         entrada.is_valid(raise_exception=True)
         articulo = alta_articulo(entrada.validated_data, request.user)
         articulo = con_relaciones(Articulo.objects.filter(pk=articulo.pk)).get()
-        return Response(ArticuloSerializer(articulo).data, status=201)
+        return Response(self._con_avisos(articulo, articulo.num_serie), status=201)
+
+    @staticmethod
+    def _con_avisos(articulo, serie):
+        """Respuesta con `avisos` (DEC-029): una serie repetida no bloquea, se avisa."""
+        datos = dict(ArticuloSerializer(articulo).data)
+        aviso = aviso_serie(serie, excluir=articulo.pk)
+        datos['avisos'] = {'num_serie': aviso} if aviso else {}
+        return datos
 
     def partial_update(self, request, *args, **kwargs):
         """Corrección desde la ficha: marbete, marca, modelo, serie, color,
@@ -54,7 +62,7 @@ class ArticuloViewSet(mixins.CreateModelMixin, mixins.ListModelMixin,
             raise ValidationError({'detalle': 'No hay cambios que guardar.'})
         corregir_articulo(articulo, datos, request.user)
         articulo = con_relaciones(Articulo.objects.filter(pk=articulo.pk)).get()
-        return Response(ArticuloSerializer(articulo).data)
+        return Response(self._con_avisos(articulo, datos.get('num_serie')))
 
     @action(detail=False, methods=['get'])
     def todos(self, request):

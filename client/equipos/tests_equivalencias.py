@@ -28,7 +28,8 @@ ERROR_EQUIVALENCIA = 'No se reconoce la ubicación "BODEGA CANCHAS". Indique su 
 
 
 def con_pendientes(**cambios):
-    return previa(validas=0, con_error=2, pendientes=PENDIENTES, opciones_equivalencias=OPCIONES,
+    cambios.setdefault('pendientes', PENDIENTES)
+    return previa(validas=0, con_error=2, opciones_equivalencias=OPCIONES,
                   filas=[fila(estado='error', errores={'ubicacion': ERROR_EQUIVALENCIA}),
                          fila(numero=3, estado='error', errores={'ubicacion': ERROR_EQUIVALENCIA,
                                                                  'resguardante': 'x'})],
@@ -71,9 +72,19 @@ class PasoEquivalenciasTests(BaseEquivalencias):
         self.assertIn('name="categoria_0"', html)      # tipo nuevo pide categoría
         self.assertNotIn('name="nombre_2"', html)      # el personal no se crea aquí
         self.assertIn('Decidir después', html)
+        # Sin sugerencias: se explica que no existe y qué hacer.
+        self.assertNotIn('No existe en el sistema', html)
         # La sugerencia no se repite en "Todos".
         self.assertEqual(html.count('value="UBI-029"'), 1)
         self.assertEqual(len(self.copias()), 1)        # el archivo se guardó para volver a revisarlo
+
+    def test_texto_sin_parecido_explica_que_no_existe(self):
+        sin = [dict(PENDIENTES[1], texto='FREIRE', sugerencias=[], elegida=None),
+               dict(PENDIENTES[2], texto='NADIE', sugerencias=[], elegida=None)]
+        self.enviar.return_value = con_pendientes(pendientes=sin)
+        html = self.subir().content.decode()
+        self.assertIn('No existe en el sistema: elige una ubicación de la lista o créala.', html)
+        self.assertIn('o dalo de alta en Personal', html)
 
     def test_sin_pendientes_va_directo_a_la_vista_previa(self):
         self.enviar.return_value = previa(pendientes=[], opciones_equivalencias={})

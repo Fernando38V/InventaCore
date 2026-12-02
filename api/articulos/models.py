@@ -25,7 +25,8 @@ class Articulo(models.Model):
     modelo = models.CharField(max_length=60, null=True, blank=True)
     # Único y opcional en todos los orígenes. Debe guardarse como NULL, nunca
     # como cadena vacía (el CHECK lo impide).
-    num_serie = models.CharField(max_length=50, null=True, blank=True, unique=True)
+    # DEC-029: no es única (un lote puede compartir serie) y admite listas largas (MAC).
+    num_serie = models.CharField(max_length=150, null=True, blank=True, db_index=True)
     color = models.CharField(max_length=25)
     descripcion = models.CharField(max_length=150)
     fecha_adquisicion = models.DateField(null=True, blank=True)

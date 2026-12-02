@@ -252,6 +252,16 @@ class AltaTests(BaseEquipos):
         self.assertIsNone(cuerpo['costo_adquisicion'])
         self.assertFalse(cuerpo['donado'])
 
+    def test_serie_repetida_se_avisa_despues_de_guardar(self):
+        # DEC-029: la API acepta la serie repetida y manda un aviso.
+        self.entrar()
+        self.api.respuestas[('POST', 'articulos/')] = dict(
+            articulo(num=9, identificador='M-200'),
+            avisos={'num_serie': 'Esta serie también la tiene el artículo M-100.'})
+        r = self.client.post('/articulos/registrar/', dict(VALIDO, num_serie='SN1'), follow=False)
+        mensajes = [str(m) for m in r.wsgi_request._messages]
+        self.assertIn('Esta serie también la tiene el artículo M-100.', mensajes)
+
     def test_color_y_descripcion_son_obligatorios(self):
         self.entrar()
         r = self.client.post('/articulos/registrar/', dict(VALIDO, color='', descripcion=''))
@@ -350,6 +360,18 @@ class CorregirTests(BaseEquipos):
         self.assertRedirects(r, '/articulos/detalle/7/', fetch_redirect_response=False)
         self.assertEqual(self.api.escrituras(), [
             ('PATCH', 'articulos/7/', {'color': 'Gris', 'motivo': 'Error de captura'})])
+
+    def test_serie_repetida_se_avisa_al_corregir(self):
+        self.entrar()
+        self.api.respuestas[('PATCH', 'articulos/7/')] = dict(
+            articulo(), avisos={'num_serie': 'Esta serie también la tiene el artículo M-300.'})
+        r = self.client.post('/articulos/detalle/7/corregir/', self.datos(num_serie='SN9'))
+        self.assertIn('Esta serie también la tiene el artículo M-300.',
+                      [str(m) for m in r.wsgi_request._messages])
+
+    def test_serie_admite_hasta_150_caracteres(self):
+        self.entrar()
+        self.assertContains(self.client.get('/articulos/registrar/'), 'maxlength="150"')
 
     def test_el_formulario_ofrece_el_costo_tambien_en_donados(self):
         self.entrar()

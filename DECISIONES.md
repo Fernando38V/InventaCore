@@ -269,3 +269,16 @@ Decisión:
 - Costo con más de dos decimales (331.4394, 884.0016 de Excel) → se redondea a centavos, con aviso.
 - Equivalencias iniciales: `catalogos/datos/equivalencias_iniciales.csv` (lo carga `cargar_catalogos_iniciales`; idempotente, nunca cambia una existente; el destino va por nombre). Salen del Excel de catálogos definitivos del 20/11 y de propuestas revisadas por Fernando.
   Impacto: `api/catalogos/models.py` (Equivalencia), migración `catalogos/0008_equivalencia`, `catalogos/equivalencias.py`, `catalogos/serializers.py`, `catalogos/views.py`, `catalogos/urls.py`, `catalogos/management/commands/cargar_catalogos_iniciales.py`, `catalogos/datos/equivalencias_iniciales.csv`, `articulos/carga_masiva.py`, `articulos/views_carga.py`, `articulos/urls.py`, `auditoria/legible.py`; cliente `equipos/views_carga.py`, `equipos/urls.py`, plantillas de carga masiva, `catalogos/views_equivalencias.py`, `catalogos/urls.py`, `catalogos/views.py` (pestaña), `auditoria/views.py`; `InventaCore_db.sql`. Contrato v17. Pruebas `api/api/test_api_equivalencias.py` y `client/equipos/tests_equivalencias.py`. Es una ampliación del software; no cambia el alcance de la tesina.
+
+## DEC-029 — Número de serie repetible y marca igual a la serie
+
+Estado: CONFIRMADA (01/12/2026, Fernando)
+Contexto: en los Enseres de la Contadora la misma serie se repite en todo un lote (56112101 en 99 "Sillas para visitante"); exigir corregir cientos de filas no tiene sentido y perdería el dato. En sus Activos la columna MARCA trae el número de serie (314 de 385), y algunas series son listas de direcciones MAC de más de 50 caracteres.
+Decisión:
+
+- El número de serie deja de ser único (cambia DEC-017 en ese punto; RF-09 y RF-23 no exigían unicidad). Lo que identifica a un artículo sigue siendo el marbete o el folio, que siguen siendo únicos.
+- Una serie repetida no bloquea: se avisa. En el alta y en la corrección desde la ficha la API responde `avisos.num_serie` ("Esta serie también la tiene el artículo X") y el cliente lo muestra como advertencia. En la carga masiva: "Esta serie se repite en N filas del archivo" o "Esta serie ya la tiene otro artículo del sistema".
+- El número de serie admite hasta 150 caracteres (antes 50) y lleva índice para la búsqueda.
+- Carga masiva: si la marca es igual al número de serie (sin importar mayúsculas), la marca se guarda vacía con aviso; la serie se conserva.
+- En el paso Equivalencias, un texto sin sugerencias explica que no existe en el sistema y qué hacer (elegir de la lista o crearlo; en personal, darlo de alta).
+  Impacto: `api/articulos/models.py` y migración `articulos/0005_serie_no_unica`, `articulos/serializers.py`, `articulos/servicios.py`, `articulos/views.py`, `articulos/carga_masiva.py`; cliente `equipos/views.py`, `registrar.html`, `_equivalencias_carga.html`, `carga_masiva.html`; `InventaCore_db.sql`; contrato v18. Pruebas en `test_api_equivalencias.py`, `test_api_carga_masiva.py`, `test_api_articulos_movimientos.py`, `equipos/tests.py` y `equipos/tests_equivalencias.py`.

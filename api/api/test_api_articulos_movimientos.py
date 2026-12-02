@@ -106,8 +106,10 @@ class AltaArticuloTests(Base):
         self.alta()
         r = self.c.post('/api/articulos/', self.datos(num_serie='OTRA'), format='json')
         self.assertEqual(r.data, {'marbete_oficial': 'Ese marbete ya está registrado.'})
+        # DEC-029: la serie se puede repetir; se avisa.
         r = self.c.post('/api/articulos/', self.datos(marbete_oficial='M9'), format='json')
-        self.assertEqual(r.data, {'num_serie': 'Ese número de serie ya está registrado.'})
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual(r.data['avisos'], {'num_serie': 'Esta serie también la tiene el artículo 02-520-00003.'})
 
     def test_fecha_futura_y_costo_negativo(self):
         manana = (timezone.localdate() + timedelta(days=1)).isoformat()
@@ -137,7 +139,7 @@ class AltaArticuloTests(Base):
     def test_si_algo_falla_no_se_consume_folio_ni_queda_nada(self):
         self.alta(origen='COM', marbete_oficial=None, num_serie='S2')
         r = self.c.post('/api/articulos/', self.datos(origen='COM', marbete_oficial=None,
-                                                      num_serie='S2'), format='json')
+                                                      estado_operativo='NOLOC'), format='json')
         self.assertEqual(r.status_code, 400)
         mes = timezone.localtime().strftime('%m%y')
         self.assertEqual(self.alta(origen='COM', marbete_oficial=None, num_serie='S9')['folio_interno'],
@@ -159,7 +161,7 @@ class ConsultaArticulosTests(Base):
 
     def test_detalle(self):
         r = self.c.get('/api/articulos/%d/' % self.a1['num'])
-        self.assertEqual(r.data, self.a1)
+        self.assertEqual(r.data, {k: v for k, v in self.a1.items() if k != 'avisos'})
         self.assertEqual(self.c.get('/api/articulos/999/').status_code, 404)
 
     def test_filtros(self):
@@ -391,7 +393,14 @@ class CorreccionFichaTests(Base):
         b = self.alta(marbete_oficial='M2', num_serie='S2')
         r = self.c.patch('/api/articulos/%d/' % b['num'],
                          {'num_serie': 'SN1', 'marbete_oficial': '02-520-00003', 'motivo': 'x'}, format='json')
-        self.assertEqual(set(r.data), {'num_serie', 'marbete_oficial'})
+        self.assertEqual(set(r.data), {'marbete_oficial'})
+        # DEC-029: la serie repetida se guarda y se avisa.
+        r = self.c.patch('/api/articulos/%d/' % b['num'], {'num_serie': 'SN1', 'motivo': 'x'}, format='json')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data['num_serie'], 'SN1')
+        self.assertIn('también la tiene el artículo', r.data['avisos']['num_serie'])
+        r = self.c.patch('/api/articulos/%d/' % b['num'], {'marca': 'HP', 'motivo': 'x'}, format='json')
+        self.assertEqual(r.data['avisos'], {})        # sin tocar la serie, no avisa
 
     def test_corregir_el_marbete_de_un_activo(self):
         r = self.corregir(marbete_oficial='02-520-99999', motivo='Marbete mal capturado')

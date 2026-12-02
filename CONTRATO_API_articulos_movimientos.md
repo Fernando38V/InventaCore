@@ -1,4 +1,4 @@
-# Contrato de la API — Artículos, Movimientos, Resguardos, Dashboard, Reportes y Carga masiva y Bitácora y Foto del artículo y Equivalencias (v17)
+# Contrato de la API — Artículos, Movimientos, Resguardos, Dashboard, Reportes y Carga masiva y Bitácora y Foto del artículo y Equivalencias (v18)
 
 Backend: `http://127.0.0.1:8000/api/`. Todas las peticiones (menos el login) llevan
 `Authorization: Token <token>`. El rol CONSULTA solo puede hacer GET; ADMIN puede todo.
@@ -467,6 +467,13 @@ La vista previa (`POST /carga-masiva/validar/`) trae además:
 - `/equivalencias/`: lista paginada con `num, campo, campo_nombre, texto, valor, valor_etiqueta, activo, fecha_registro,
   usuario_nombre`; filtros `campo`, `q`, `activo`. `PATCH` solo `valor` y `activo`, con `motivo`. `campo` y `texto` no se
   cambian. `valor` del resguardante es el `num` del personal como texto.
+
+Cambios de la v18 (DEC-029, 01/12/2026):
+- `num_serie` ya no es único y admite hasta 150 caracteres. `POST /articulos/` y `PATCH /articulos/<num>/`
+  responden además `avisos`: `{}` o `{"num_serie": "Esta serie también la tiene el artículo 02-520-00003."}`
+  (con más de uno: "…la tienen otros N artículos (por ejemplo …)"). Ya no responden `400` por serie repetida.
+- Carga masiva: la serie repetida pasa de error a aviso (`avisos.num_serie`); la marca igual a la serie se guarda
+  vacía con `avisos.marca`.
 
 ## Bitácora de auditoría — `GET /bitacora/` (RF-21, PEND-024)
 

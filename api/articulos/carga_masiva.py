@@ -27,6 +27,7 @@ import hashlib
 import json
 import re
 import unicodedata
+from collections import Counter
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from io import BytesIO
@@ -236,8 +237,8 @@ INSTRUCCIONES = [
     '5. SUBA EL ARCHIVO. Si hay textos que el sistema no reconoce (por ejemplo "BODEGA CANCHAS"), primero '
     'le pregunta a qué valor equivalen, una vez por texto, y lo recuerda para las siguientes cargas. '
     'Después muestra una vista previa con las filas válidas y las filas con error (y avisos, por ejemplo '
-    'posibles duplicados); al confirmar solo entran las válidas. Un marbete, folio '
-    'o serie que ya existe se rechaza. No suba dos veces el mismo archivo. Máximo '
+    'posibles duplicados); al confirmar solo entran las válidas. Un marbete o folio '
+    'que ya existe se rechaza; una serie repetida solo se avisa (un lote puede compartirla). No suba dos veces el mismo archivo. Máximo '
     f'{MAX_FILAS} filas entre las tres hojas. Cargue primero el inventario más reciente (2026) y después '
     'los años anteriores.',
     '6. HOJAS DE CONSULTA. "Listas" y "Tipos" muestran los valores de los desplegables ("Tipos" tiene '
@@ -558,6 +559,13 @@ def _validar_fila(hoja, numero, crudo, cat):
                 avisos[clave] = '"%s" se tomó como vacío y no se guardó.' % texto
             crudo[clave] = None
 
+    # DEC-029: en los Activos de la Contadora la columna MARCA trae el número de
+    # serie. Si marca y serie son iguales, la marca se deja vacía (la serie se guarda).
+    marca, serie = _texto(crudo.get('marca')), _texto(crudo.get('num_serie'))
+    if marca and serie and _n(marca) == _n(serie):
+        crudo['marca'] = None
+        avisos['marca'] = 'La marca era igual al número de serie: se dejó vacía.'
+
     def pedir(clave):
         if _texto(crudo.get(clave)) is None:
             errores[clave] = 'Este dato es obligatorio.'
@@ -701,8 +709,8 @@ def _validar_fila(hoja, numero, crudo, cat):
 
 
 def _revisar_duplicados(filas):
-    """Marca como error los identificadores y series repetidos en el archivo o
-    que ya existen en el sistema."""
+    """Marca como error los identificadores repetidos en el archivo o que ya
+    existen en el sistema. Las series repetidas solo se avisan (DEC-029)."""
     def clave_identificador(fila):
         alta = fila['_alta']
         return fila['_folio'] or alta.get('marbete_oficial')
@@ -719,7 +727,8 @@ def _revisar_duplicados(filas):
         'serie': {_n(x) for x in Articulo.objects.filter(
             num_serie__in=series).values_list('num_serie', flat=True)},
     }
-    vistos_id, vistos_serie = {}, {}
+    vistos_id = {}
+    repetidas = Counter(_n(s) for s in series)
 
     def donde(f):
         return 'la fila %d de la hoja %s' % (f['fila'], f['hoja'])
@@ -743,13 +752,12 @@ def _revisar_duplicados(filas):
             else:
                 vistos_id[n] = fila
         if serie:
+            # DEC-029: la serie puede repetirse (un lote comparte serie): aviso, no error.
             n = _n(serie)
             if n in en_base['serie']:
-                errores['num_serie'] = 'Duplicado: ese número de serie ya está registrado en el sistema.'
-            elif n in vistos_serie:
-                errores['num_serie'] = 'Repetido: ya aparece en %s.' % donde(vistos_serie[n])
-            else:
-                vistos_serie[n] = fila
+                fila['avisos']['num_serie'] = 'Esta serie ya la tiene otro artículo del sistema.'
+            elif repetidas[n] > 1:
+                fila['avisos']['num_serie'] = 'Esta serie se repite en %d filas del archivo.' % repetidas[n]
         if errores:
             fila['estado'], fila['errores'] = 'error', errores
 

@@ -330,17 +330,20 @@ class ValidarTests(CargaBase):
 
     def test_duplicados_dentro_del_archivo(self):
         r = self.validar([fila(), fila(num_serie='OTRA'), fila(identificador='M-009')])
-        self.assertEqual([f['estado'] for f in r.data['filas']], ['valida', 'error', 'error'])
+        self.assertEqual([f['estado'] for f in r.data['filas']], ['valida', 'error', 'valida'])
         self.assertEqual(r.data['filas'][1]['errores']['identificador'], 'Repetido: ya aparece en la fila 2 de la hoja Activos.')
-        self.assertEqual(r.data['filas'][2]['errores']['num_serie'], 'Repetido: ya aparece en la fila 2 de la hoja Activos.')
+        # DEC-029: la serie repetida solo se avisa (un lote puede compartirla).
+        self.assertEqual(r.data['filas'][2]['avisos']['num_serie'], 'Esta serie se repite en 2 filas del archivo.')
+        self.assertEqual(r.data['filas'][0]['avisos']['num_serie'], 'Esta serie se repite en 2 filas del archivo.')
 
     def test_duplicados_contra_la_base(self):
         self.alta(marbete_oficial='M-001', num_serie='SN-001')
         r = self.validar([fila(), fila(identificador='M-002', num_serie='SN-001'),
                           fila(identificador='m-001', num_serie='SN-777')])
-        self.assertEqual([f['estado'] for f in r.data['filas']], ['error'] * 3)
+        self.assertEqual([f['estado'] for f in r.data['filas']], ['error', 'valida', 'error'])
         self.assertIn('Duplicado', r.data['filas'][0]['errores']['identificador'])
-        self.assertIn('Duplicado', r.data['filas'][1]['errores']['num_serie'])
+        self.assertEqual(r.data['filas'][1]['avisos']['num_serie'],
+                         'Esta serie ya la tiene otro artículo del sistema.')
         self.assertIn('Duplicado', r.data['filas'][2]['errores']['identificador'])  # sin distinguir mayúsculas
 
     def test_comodato_respeta_su_folio_y_sin_folio_el_sistema_lo_asigna(self):

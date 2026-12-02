@@ -19,6 +19,24 @@ def estado_de_registro(donado, costo, fecha):
     return 'REG' if costo is not None and fecha is not None else 'PEND'
 
 
+def aviso_serie(serie, excluir=None):
+    """DEC-029: la serie puede repetirse (un lote comparte serie); se avisa, no se bloquea.
+    Devuelve el texto del aviso o None."""
+    if not serie:
+        return None
+    otros = Articulo.objects.filter(num_serie__iexact=serie.strip())
+    if excluir is not None:
+        otros = otros.exclude(pk=excluir)
+    total = otros.count()
+    if not total:
+        return None
+    primero = otros.order_by('num').first()
+    if total == 1:
+        return 'Esta serie también la tiene el artículo %s.' % primero.identificador
+    return 'Esta serie también la tienen otros %d artículos (por ejemplo %s).' % (
+        total, primero.identificador)
+
+
 def _duplicado(campo, valor, mensaje):
     if valor and Articulo.objects.filter(**{campo: valor}).exists():
         raise ValidationError({campo: mensaje})
@@ -35,7 +53,6 @@ def alta_articulo(datos, usuario, requiere_resguardo=None, folio_interno=None, m
     """
     origen = datos['origen']
     _duplicado('marbete_oficial', datos.get('marbete_oficial'), 'Ese marbete ya está registrado.')
-    _duplicado('num_serie', datos.get('num_serie'), 'Ese número de serie ya está registrado.')
 
     folio = None
     if origen.pk in ('COM', 'ENS'):
@@ -67,7 +84,7 @@ def alta_articulo(datos, usuario, requiere_resguardo=None, folio_interno=None, m
             descripcion=datos['descripcion'], fecha_adquisicion=fecha,
             costo_adquisicion=costo)
     except IntegrityError:
-        raise ValidationError({'detalle': 'No se pudo registrar: revise marbete y número de serie.'})
+        raise ValidationError({'detalle': 'No se pudo registrar: revise el marbete.'})
     registrar(usuario, 'articulos', 'INSERT', articulo, nuevo=datos_de(articulo))
 
     # ALTA automática (DEC-006). PEND-001: las altas históricas de un bien no
@@ -115,10 +132,6 @@ def corregir_articulo(articulo, datos, usuario):
             errores['marbete_oficial'] = 'Ese marbete ya está registrado.'
         else:
             articulo.marbete_oficial = marbete
-    if datos.get('num_serie') and Articulo.objects.filter(
-            num_serie=datos['num_serie']).exclude(pk=articulo.pk).exists():
-        errores['num_serie'] = 'Ese número de serie ya está registrado.'
-
     for campo in ('marca', 'modelo', 'num_serie'):
         if campo in datos:
             setattr(articulo, campo, datos[campo])

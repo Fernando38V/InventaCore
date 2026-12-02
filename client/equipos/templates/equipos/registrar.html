@@ -96,7 +96,7 @@
       <div class="campo">
         <label class="campo__label" for="num_serie">Número de serie</label>
         <input class="campo__control" type="text" name="num_serie" id="num_serie"
-               value="{{ v.num_serie }}" maxlength="50" autocomplete="off">
+               value="{{ v.num_serie }}" maxlength="150" autocomplete="off">
         <p class="campo__ayuda">Opcional. Déjalo vacío si no está visible; se puede capturar después.</p>
         {% if errores.num_serie %}<p class="campo__error">{{ errores.num_serie }}</p>{% endif %}
       </div>

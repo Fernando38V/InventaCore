@@ -295,3 +295,42 @@ class CargaInicialTests(EquivalenciaBase):
         self.assertEqual(TipoArticulo.objects.get(pk=silla.valor).nombre, 'Silla')
         call_command('cargar_catalogos_iniciales', stdout=StringIO())
         self.assertEqual(Equivalencia.objects.count(), primera)
+
+
+class SeriesYMarcaTests(EquivalenciaBase):
+    """DEC-029: serie repetida (lote) y marca igual a la serie."""
+
+    def test_un_lote_con_la_misma_serie_se_carga_completo_con_aviso(self):
+        contenido = libro([fila(hoja='Enseres', identificador=None, num_serie='56112101')
+                           for _ in range(3)])
+        previa = self.subir(contenido).data
+        self.assertEqual(previa['validas'], 3)
+        self.assertEqual({f['avisos']['num_serie'] for f in previa['filas']},
+                         {'Esta serie se repite en 3 filas del archivo.'})
+        self.assertEqual(self.confirmar(contenido).status_code, 201)
+        self.assertEqual(Articulo.objects.filter(num_serie='56112101').count(), 3)
+        # Otra carga con la misma serie: se avisa que ya existe en el sistema.
+        previa = self.validar([fila(hoja='Enseres', identificador=None, num_serie='56112101',
+                                    descripcion='Otra silla')]).data
+        self.assertEqual(previa['filas'][0]['avisos']['num_serie'],
+                         'Esta serie ya la tiene otro artículo del sistema.')
+
+    def test_marca_igual_a_la_serie_se_deja_vacia(self):
+        mac = '74:AC:B9:93:A5:72/74:AC:B9:93:A4:A8/74:AC:B9:93:A5:AB/74:AC:B9:93:A5:59/74:AC:B9:93:A5:79'
+        contenido = libro([fila(marca='3VWZZZ1SM003351', num_serie='3vwzzz1sm003351'),
+                           fila(identificador='M-2', marca=mac, num_serie=mac),
+                           fila(identificador='M-3', num_serie='X1', marca='HP')])
+        previa = self.subir(contenido).data
+        self.assertEqual(previa['validas'], 3, [f['errores'] for f in previa['filas']])
+        self.assertEqual(previa['filas'][0]['avisos']['marca'],
+                         'La marca era igual al número de serie: se dejó vacía.')
+        self.assertNotIn('marca', previa['filas'][2]['avisos'])
+        self.confirmar(contenido)
+        a1, a2, a3 = Articulo.objects.order_by('num')
+        self.assertEqual((a1.marca, a1.num_serie), (None, '3vwzzz1sm003351'))
+        self.assertEqual((a2.marca, a2.num_serie), (None, mac))      # serie de hasta 150 caracteres
+        self.assertEqual(a3.marca, 'HP')
+
+    def test_serie_de_mas_de_150_caracteres_es_error(self):
+        r = self.validar([fila(num_serie='X' * 151)])
+        self.assertIn('num_serie', r.data['filas'][0]['errores'])

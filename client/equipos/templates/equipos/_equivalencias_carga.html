@@ -59,6 +59,7 @@
                 </optgroup>
               </select>
               {% if p.elegida and p.elegida != NUEVO %}<span class="eqv-sugerida">Sugerido por parecido: revísalo</span>{% endif %}
+              {% if not p.sugerencias %}<span class="eqv-sin-parecido">{% if p.puede_crear %}No existe en el sistema: elige {% if p.campo == 'ubicacion' %}una ubicación{% else %}un tipo{% endif %} de la lista o créal{% if p.campo == 'ubicacion' %}a{% else %}o{% endif %}.{% else %}No existe en el sistema: elige uno de la lista{% if p.campo == 'resguardante' %} o dalo de alta en Personal y vuelve a revisar el archivo{% endif %}.{% endif %}</span>{% endif %}
               {% if p.puede_crear %}
               <div class="eqv-nuevo" id="nuevo_{{ p.i }}"{% if p.elegida != NUEVO %} hidden{% endif %}>
                 <label class="form-label" for="nombre_{{ p.i }}">Nombre {% if p.campo == 'ubicacion' %}de la ubicación{% else %}del tipo{% endif %}</label>

@@ -33,13 +33,19 @@ CAMPOS_ALTA = ('origen', 'tipo_articulo', 'ubicacion', 'resguardante', 'estado_o
                'marbete_oficial', 'marca', 'modelo', 'num_serie', 'color', 'descripcion',
                'fecha_adquisicion', 'costo_adquisicion')
 
+def _avisar(request, respuesta):
+    """Avisos de la API que no bloquean (DEC-029: serie repetida)."""
+    for aviso in ((respuesta or {}).get('avisos') or {}).values():
+        messages.warning(request, aviso)
+
+
 # Campos de la corrección desde la ficha (DEC-013, ArticuloCorregirSerializer).
 # El costo es opcional también en un bien Donado (DEC-021): vacío se guarda
 # como vacío (null), nunca como 0.
 CAMPOS_CORRECCION = [
     {'nombre': 'marca', 'etiqueta': 'Marca', 'nulo': True, 'max': 50},
     {'nombre': 'modelo', 'etiqueta': 'Modelo', 'nulo': True, 'max': 60},
-    {'nombre': 'num_serie', 'etiqueta': 'Número de serie', 'nulo': True, 'max': 50},
+    {'nombre': 'num_serie', 'etiqueta': 'Número de serie', 'nulo': True, 'max': 150},
     {'nombre': 'color', 'etiqueta': 'Color', 'requerido': True, 'max': 25,
      'sugerencias': 'colores-sugeridos', 'ayuda': 'Elige uno de la lista o escribe otro.'},
     {'nombre': 'fecha_adquisicion', 'etiqueta': 'Fecha de adquisición', 'tipo': 'date',
@@ -432,6 +438,7 @@ def registrar_equipo(request):
                     messages.success(request, 'Artículo %s registrado como Donado.' % ident)
                 else:
                     messages.success(request, 'Artículo %s registrado.' % ident)
+                _avisar(request, creado)
                 return redirect('equipos:detalle', num=creado['num'])
 
     categorias, tipos, ubicaciones, personal, origenes, estados = [], [], [], [], [], []
@@ -514,7 +521,7 @@ def corregir_equipo(request, num):
 
         if not errores and not general:
             try:
-                llamar(request, 'PATCH', 'articulos/%d/' % num, dict(cambios, motivo=motivo))
+                corregido = llamar(request, 'PATCH', 'articulos/%d/' % num, dict(cambios, motivo=motivo))
             except SesionVencida:
                 raise
             except ApiError as e:
@@ -523,6 +530,7 @@ def corregir_equipo(request, num):
                 errores.update(por_campo)
             else:
                 messages.success(request, 'Artículo %s actualizado.' % equipo['identificador'])
+                _avisar(request, corregido)
                 return redirect('equipos:detalle', num=num)
 
     campos_ctx = [dict(c, tipo=c.get('tipo', 'text'), valor=valores[c['nombre']],
